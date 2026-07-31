@@ -1,3 +1,5 @@
+import { JWS } from '../src/lib/jws_algorithms.js'
+
 // @ts-ignore
 export const isBun = typeof Bun !== 'undefined'
 
@@ -45,6 +47,12 @@ function isNodeVersionAtLeast(major: number, minor: number) {
 }
 
 export function supported(algorithm: string): boolean {
+  const composite = JWS[algorithm]?.composite
+  if (composite) {
+    // Deno does not support the non-empty ML-DSA context required by composites.
+    return !isDeno && supported(composite.mldsa)
+  }
+
   if (/^ML-DSA-/.test(algorithm)) {
     if (isWorkerd) {
       return (
