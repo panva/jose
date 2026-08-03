@@ -5,7 +5,7 @@
  */
 
 import { JOSENotSupported } from '../util/errors.js'
-import { validateExtractableOption } from '../lib/key.js'
+import { recordKeyAlgorithm, validateExtractableOption } from '../lib/key.js'
 import { keyAlgorithm, unsupportedAlg, algArgument } from '../lib/key_algorithm.js'
 
 import type * as types from '../types.d.ts'
@@ -38,6 +38,9 @@ export type GenerateKeyPairAlgorithm =
   | 'ECDH-ES+A128KW'
   | 'ECDH-ES+A192KW'
   | 'ECDH-ES+A256KW'
+  | 'HPKE-9'
+  | 'HPKE-12'
+  | 'HPKE-13'
   | (string & {})
 
 /** Generated asymmetric key pair. */
@@ -153,8 +156,11 @@ export async function generateKeyPair(
         : entry.subtle
   }
 
-  return crypto.subtle.generateKey(algorithm, extractable ?? false, [
+  const keyPair = (await crypto.subtle.generateKey(algorithm, extractable ?? false, [
     ...entry.usages[1],
     ...entry.usages[0],
-  ]) as Promise<GenerateKeyPairResult>
+  ])) as GenerateKeyPairResult
+  recordKeyAlgorithm(entry, keyPair.publicKey)
+  recordKeyAlgorithm(entry, keyPair.privateKey)
+  return keyPair
 }

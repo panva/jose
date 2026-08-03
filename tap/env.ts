@@ -44,17 +44,43 @@ function isNodeVersionAtLeast(major: number, minor: number) {
   return parts[0] > major || (parts[0] === major && parts[1] >= minor)
 }
 
+function workerdSupports(operation: string, algorithm: AlgorithmIdentifier): boolean {
+  return (
+    'supports' in SubtleCrypto &&
+    typeof SubtleCrypto.supports === 'function' &&
+    SubtleCrypto.supports(operation, algorithm)
+  )
+}
+
+function workerdSupportsHpke(kem: string): boolean {
+  return (
+    workerdSupports('generateKey', kem) &&
+    workerdSupports('digest', { name: 'cSHAKE256', outputLength: 256 } as AlgorithmIdentifier)
+  )
+}
+
 export function supported(algorithm: string): boolean {
   if (/^ML-DSA-/.test(algorithm)) {
-    if (isWorkerd) {
-      return (
-        'supports' in SubtleCrypto &&
-        typeof SubtleCrypto.supports === 'function' &&
-        SubtleCrypto.supports('generateKey', algorithm)
-      )
-    }
+    if (isWorkerd) return workerdSupports('generateKey', algorithm)
     if (isBun || isDeno || isLlrt || isElectron || isBlink) return true
     return isNode && isNodeVersionAtLeast(24, 7)
+  }
+
+  switch (algorithm) {
+    case 'HPKE-9':
+      if (isWorkerd) return workerdSupportsHpke('MLKEM768-X25519')
+      return (
+        isNode &&
+        (process.versions.node.startsWith('24.')
+          ? isNodeVersionAtLeast(24, 22)
+          : isNodeVersionAtLeast(26, 10))
+      )
+    case 'HPKE-12':
+      if (isWorkerd) return workerdSupportsHpke('ML-KEM-768')
+      return isDeno || (isNode && isNodeVersionAtLeast(24, 7))
+    case 'HPKE-13':
+      if (isWorkerd) return workerdSupportsHpke('ML-KEM-1024')
+      return isDeno || (isNode && isNodeVersionAtLeast(24, 7))
   }
 
   // Blink does not support AES-192.

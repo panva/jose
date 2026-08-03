@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 
 import { errors, importJWK, exportJWK } from '../../src/index.js'
@@ -224,4 +225,45 @@ test('secret KeyLike can be transformed to a JWK', async () => {
     k: 'AQIDBAUGBwgJCgsMDQ4P',
     kty: 'oct',
   })
+})
+
+test('AKP KeyObject JWK export requires a single JOSE algorithm', async (t) => {
+  const expectedError = errorLike({
+    name: 'TypeError',
+    message: 'Cannot determine a single JOSE algorithm for this KeyObject',
+  })
+
+  for (const [name, generateKeyPair, alg] of [
+    ['ML-KEM-512', () => generateKeyPairSync('ml-kem-512'), undefined],
+    ['ML-KEM-768', () => generateKeyPairSync('ml-kem-768'), undefined],
+    ['ML-KEM-1024', () => generateKeyPairSync('ml-kem-1024'), undefined],
+    ['ML-DSA-44', () => generateKeyPairSync('ml-dsa-44'), 'ML-DSA-44'],
+  ] as const) {
+    let keys
+    try {
+      const { publicKey, privateKey } = generateKeyPair()
+      keys = [publicKey, privateKey].map((key) => ({ key, jwk: key.export({ format: 'jwk' }) }))
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        !('code' in error) ||
+        !['ERR_INVALID_ARG_VALUE', 'ERR_CRYPTO_JWK_UNSUPPORTED_KEY_TYPE'].includes(
+          String(error.code),
+        )
+      ) {
+        throw error
+      }
+      t.diagnostic(`${name} KeyObject JWK export unsupported in this runtime`)
+      continue
+    }
+
+    for (const { key, jwk } of keys) {
+      assert.strictEqual(jwk.kty, 'AKP')
+      if (alg === undefined) {
+        await assert.rejects(exportJWK(key), expectedError)
+      } else {
+        assert.deepStrictEqual(await exportJWK(key), { ...jwk, alg })
+      }
+    }
+  }
 })

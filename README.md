@@ -137,6 +137,7 @@ Please note that certain algorithms may not be available depending on the runtim
 - CFRG Elliptic Curve ECDH and Signatures - [RFC8037](https://www.rfc-editor.org/info/rfc8037/)
 - Fully-Specified Algorithms for JOSE - [RFC9864](https://www.rfc-editor.org/info/rfc9864/)
 - ML-DSA for JOSE - [RFC9964](https://www.rfc-editor.org/info/rfc9964/)
+- JOSE HPKE PQ & PQ/T Algorithm Registrations - [draft-ietf-jose-hpke-pq-pqt-02](https://www.ietf.org/archive/id/draft-ietf-jose-hpke-pq-pqt-02.html)
 
 The algorithm implementations in `jose` have been tested using test vectors from their respective specifications as well as [RFC7520](https://www.rfc-editor.org/info/rfc7520/).
 
