@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.2.19](https://github.com/panva/jose/compare/v6.2.18...v6.2.19) (2026-11-30)
+
+### Refactor
+
+* **jwt:** reject boxed audience options ([f4457b3](https://github.com/panva/jose/commit/f4457b3e3c5a40359b40ad6fa9721d11aa2a2bd0))
+
 ## [6.2.18](https://github.com/panva/jose/compare/v6.2.17...v6.2.18) (2026-11-18)
 
 ### Fixes
