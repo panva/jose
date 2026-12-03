@@ -184,7 +184,7 @@
     "prettier-plugin-jsdoc": "^1.8.1",
     "publint": "0.3.21",
     "qunit": "^3.0.0",
-    "tar": "^7.5.24",
+    "tar": "^8.0.2",
     "timekeeper": "^2.3.1",
     "ts-blank-space": "^0.10.1",
     "typedoc": "^0.28.20",
