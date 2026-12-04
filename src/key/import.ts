@@ -303,7 +303,7 @@ export async function importPKCS8(
  * Given the base64url-encoded public key bytes in `pub`
  *
  * ```js
- * const jwk = { kty: 'AKP', alg: 'ML-DSA-44', pub }
+ * const jwk = { kty: 'AKP', alg: 'HPKE-9', pub }
  * const publicKey = await jose.importJWK(jwk)
  * ```
  *
