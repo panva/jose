@@ -144,7 +144,7 @@ async function concatKdf(Z: Uint8Array, keyDataLength: number, OtherInfo: Uint8A
   // Perform reps iterations of the hash function
   for (let i = 1; i <= reps; i++) {
     // Hash_i = Hash(Counter || Z || OtherInfo)
-    const hashResult = await digest('sha256', concat(uint32be(i), Z, OtherInfo))
+    const hashResult = await digest('SHA-256', concat(uint32be(i), Z, OtherInfo))
     dk.set(hashResult, (i - 1) * hashLen)
   }
 

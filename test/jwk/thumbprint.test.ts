@@ -85,6 +85,10 @@ test('https://www.rfc-editor.org/info/rfc7638/#section-3.1', async () => {
     'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs',
   )
   assert.strictEqual(
+    await calculateJwkThumbprint(jwk, null as never),
+    await calculateJwkThumbprint(jwk),
+  )
+  assert.strictEqual(
     await calculateJwkThumbprint(jwk, 'sha256'),
     'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs',
   )
@@ -104,6 +108,10 @@ test('https://www.rfc-editor.org/info/rfc9278/', async () => {
     'urn:ietf:params:oauth:jwk-thumbprint:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs',
   )
   assert.strictEqual(
+    await calculateJwkThumbprintUri(jwk, null as never),
+    await calculateJwkThumbprintUri(jwk),
+  )
+  assert.strictEqual(
     await calculateJwkThumbprintUri(jwk, 'sha256'),
     'urn:ietf:params:oauth:jwk-thumbprint:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs',
   )
@@ -115,6 +123,40 @@ test('https://www.rfc-editor.org/info/rfc9278/', async () => {
     await calculateJwkThumbprintUri(jwk, 'sha512'),
     'urn:ietf:params:oauth:jwk-thumbprint:sha-512:DpvEwocfn3FjeWWQjcJHzWrpKTIymKwgoL1xVgQcud48-qZDSRCr1zfWZQdHAJn_ciqXqPTSARyg-L-NyNGpVA',
   )
+})
+
+for (const [algorithm, expected] of [
+  ['sha3-256', 'OxvsYwfbJzpVoasK4e0ajHAApL0JyLLZxbmJJynhQ3A'],
+  ['sha3-384', 'OccHG5o6l_kqrdFPEeYDH7nZZ00tGIjmF9jLOjs6yC3zJ_Kdz_0xSdRDF4ndj4I6'],
+  [
+    'sha3-512',
+    'K6Hw6BLuA3BghBPNoNHWzmmYhPvdqpuo4539Tx_Kq91RpN2b20fwUfDQQGzqS38S1S88gIj0a-1w78MDeWjzpg',
+  ],
+] as const) {
+  test(`JWK Thumbprint and URI using ${algorithm}`, async (t) => {
+    try {
+      await crypto.subtle.digest(algorithm.toUpperCase(), new Uint8Array())
+    } catch (error) {
+      if (!(error instanceof DOMException) || error.name !== 'NotSupportedError') {
+        throw error
+      }
+      t.skip(`${algorithm} is unavailable in this runtime`)
+      return
+    }
+
+    assert.strictEqual(await calculateJwkThumbprint(jwk, algorithm), expected)
+    assert.strictEqual(
+      await calculateJwkThumbprintUri(jwk, algorithm),
+      `urn:ietf:params:oauth:jwk-thumbprint:${algorithm}:${expected}`,
+    )
+  })
+}
+
+test('JWK Thumbprint digest algorithm must be a supported name', async () => {
+  for (const algorithm of ['sha3-224', 'SHA3-256', 'constructor', { toString: () => 'sha3-256' }]) {
+    await assert.rejects(calculateJwkThumbprint(jwk, algorithm as never), TypeError)
+    await assert.rejects(calculateJwkThumbprintUri(jwk, algorithm as never), TypeError)
+  }
 })
 
 test('Key must be one of type CryptoKey, KeyObject, or JSON Web Key.', async () => {

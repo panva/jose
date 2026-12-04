@@ -13,6 +13,15 @@ import { exportJWK } from '../key/export.js'
 
 import type * as types from '../types.d.ts'
 
+const digestNames = {
+  sha256: 'SHA-256',
+  sha384: 'SHA-384',
+  sha512: 'SHA-512',
+  'sha3-256': 'SHA3-256',
+  'sha3-384': 'SHA3-384',
+  'sha3-512': 'SHA3-512',
+}
+
 const check = (value: unknown, description: string) => {
   if (typeof value !== 'string' || !value) {
     throw new JWKInvalid(`${description} missing or invalid`)
@@ -42,7 +51,7 @@ const check = (value: unknown, description: string) => {
  */
 export async function calculateJwkThumbprint(
   key: types.JWK | types.CryptoKey | types.KeyObject,
-  digestAlgorithm?: 'sha256' | 'sha384' | 'sha512',
+  digestAlgorithm?: 'sha256' | 'sha384' | 'sha512' | 'sha3-256' | 'sha3-384' | 'sha3-512',
 ): Promise<string> {
   let jwk: types.JWK
   if (isObject<types.JWK>(key)) {
@@ -58,12 +67,10 @@ export async function calculateJwkThumbprint(
 
   digestAlgorithm ??= 'sha256'
 
-  if (
-    digestAlgorithm !== 'sha256' &&
-    digestAlgorithm !== 'sha384' &&
-    digestAlgorithm !== 'sha512'
-  ) {
-    throw new TypeError('digestAlgorithm must one of "sha256", "sha384", or "sha512"')
+  if (typeof digestAlgorithm !== 'string' || !Object.hasOwn(digestNames, digestAlgorithm)) {
+    throw new TypeError(
+      'digestAlgorithm must be one of "sha256", "sha384", "sha512", "sha3-256", "sha3-384", or "sha3-512"',
+    )
   }
 
   // RFC 7638, Section 3, step 1 and Section 3.2: required members in lexicographic order.
@@ -104,7 +111,7 @@ export async function calculateJwkThumbprint(
 
   // RFC 7638, Section 3, step 2: hash the UTF-8 representation (ASCII for these members).
   const thumbprintInput = encode(JSON.stringify(requiredMembers))
-  return b64u(await digest(digestAlgorithm, thumbprintInput))
+  return b64u(await digest(digestNames[digestAlgorithm], thumbprintInput))
 }
 
 /**
@@ -130,10 +137,10 @@ export async function calculateJwkThumbprint(
  */
 export async function calculateJwkThumbprintUri(
   key: types.CryptoKey | types.KeyObject | types.JWK,
-  digestAlgorithm?: 'sha256' | 'sha384' | 'sha512',
+  digestAlgorithm?: 'sha256' | 'sha384' | 'sha512' | 'sha3-256' | 'sha3-384' | 'sha3-512',
 ): Promise<string> {
   digestAlgorithm ??= 'sha256'
   const thumbprint = await calculateJwkThumbprint(key, digestAlgorithm)
   // RFC 9278, Sections 3-4: URI namespace, registered hash name, and encoded thumbprint.
-  return `urn:ietf:params:oauth:jwk-thumbprint:sha-${digestAlgorithm.slice(-3)}:${thumbprint}`
+  return `urn:ietf:params:oauth:jwk-thumbprint:${digestNames[digestAlgorithm].toLowerCase()}:${thumbprint}`
 }

@@ -16,7 +16,7 @@ as from its subpath export `'jose/jwk/thumbprint'`.
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
 | `key` | [`CryptoKey`](https://developer.mozilla.org/docs/Web/API/CryptoKey) \| [`JWK`](../../../types/type-aliases/JWK.md) \| [`KeyObject`](../../../types/interfaces/KeyObject.md) | Key to calculate the thumbprint for. |
-| `digestAlgorithm?` | `"sha256"` \| `"sha384"` \| `"sha512"` | Digest algorithm. Defaults to "sha256". |
+| `digestAlgorithm?` | `"sha256"` \| `"sha384"` \| `"sha512"` \| `"sha3-256"` \| `"sha3-384"` \| `"sha3-512"` | Digest algorithm. Defaults to "sha256". |
 
 ## Returns
 
