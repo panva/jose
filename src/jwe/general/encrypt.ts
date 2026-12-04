@@ -14,7 +14,11 @@ import { encode as b64u } from '../../util/base64url.js'
 import { checkDisjoint, checkEncryptHeaders, encryptJWE } from '../../lib/jwe_encrypt.js'
 import { encryptKeyManagement } from '../../lib/key_management.js'
 import type { CheckedHeaders, EncryptInput } from '../../lib/jwe_encrypt.js'
-import { isJWECEKTransport, jweAlgorithm } from '../../lib/jwe_algorithms.js'
+import {
+  checkPostQuantumRecipients,
+  isJWECEKTransport,
+  jweAlgorithm,
+} from '../../lib/jwe_algorithms.js'
 import type { JWECEKTransportAlgorithm } from '../../lib/jwe_algorithms.js'
 
 /** Configures an individual recipient in a General JWE. */
@@ -222,7 +226,8 @@ export class GeneralEncrypt {
       recipients.push([input, headers, key])
 
       const [{ alg, enc: recipientEnc }, , algEntry] = headers
-      // draft-ietf-jose-hpke-encrypt-22, Section 7.2, step 7: single-recipient modes.
+      // draft-ietf-jose-hpke-encrypt-22, Section 7.2, step 7: Integrated Encryption, Direct
+      // Encryption, and Direct Key Agreement require one recipient.
       if (multiple && algEntry && !isJWECEKTransport(algEntry)) {
         throw new JWEInvalid(`"${alg}" alg may only have a single recipient`)
       }
@@ -238,6 +243,9 @@ export class GeneralEncrypt {
 
     for (const [, headers] of recipients) {
       headers[2] ??= jweAlgorithm(headers[0].alg)
+    }
+    if (multiple) {
+      checkPostQuantumRecipients(recipients.map(([, headers]) => headers[2]))
     }
     const [firstInput, firstHeaders, firstKey] = recipients[0]
     // draft-ietf-jose-hpke-encrypt-22, Section 7.1, steps 2 and 9: reuse one CEK.

@@ -68,6 +68,7 @@ export function supported(algorithm: string): boolean {
 
   switch (algorithm) {
     case 'HPKE-9':
+    case 'HPKE-9-KE':
       if (isWorkerd) return workerdSupportsHpke('MLKEM768-X25519')
       return (
         isNode &&
@@ -76,9 +77,11 @@ export function supported(algorithm: string): boolean {
           : isNodeVersionAtLeast(26, 10))
       )
     case 'HPKE-12':
+    case 'HPKE-12-KE':
       if (isWorkerd) return workerdSupportsHpke('ML-KEM-768')
       return isDeno || (isNode && isNodeVersionAtLeast(24, 7))
     case 'HPKE-13':
+    case 'HPKE-13-KE':
       if (isWorkerd) return workerdSupportsHpke('ML-KEM-1024')
       return isDeno || (isNode && isNodeVersionAtLeast(24, 7))
   }

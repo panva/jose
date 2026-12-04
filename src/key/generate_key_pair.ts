@@ -41,6 +41,9 @@ export type GenerateKeyPairAlgorithm =
   | 'HPKE-9'
   | 'HPKE-12'
   | 'HPKE-13'
+  | 'HPKE-9-KE'
+  | 'HPKE-12-KE'
+  | 'HPKE-13-KE'
   | (string & {})
 
 /** Generated asymmetric key pair. */

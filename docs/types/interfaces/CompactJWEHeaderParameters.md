@@ -43,6 +43,19 @@ must be integrity protected (RFC 7516, Section 4.1.13).
 
 ***
 
+### ek?
+
+• `optional` **ek?**: `string`
+
+"ek" Header Parameter carrying the base64url-encoded HPKE encapsulated secret in Key
+Encryption.
+
+#### See
+
+[draft-ietf-jose-hpke-encrypt-22, Section 4.1](https://www.ietf.org/archive/id/draft-ietf-jose-hpke-encrypt-22.html#section-4.1)
+
+***
+
 ### enc?
 
 • `optional` **enc?**: `string`

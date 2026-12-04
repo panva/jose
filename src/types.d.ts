@@ -54,6 +54,9 @@ export type JWEKeyManagementAlgorithm =
   | 'HPKE-9'
   | 'HPKE-12'
   | 'HPKE-13'
+  | 'HPKE-9-KE'
+  | 'HPKE-12-KE'
+  | 'HPKE-13-KE'
   | (string & {})
 
 /**
@@ -570,6 +573,14 @@ export interface JWEHeaderParameters extends JoseHeaderParameters {
    * @see {@link https://github.com/panva/jose/issues/210#jwe-alg Algorithm Key Requirements}
    */
   enc?: JWEContentEncryptionAlgorithm
+
+  /**
+   * "ek" Header Parameter carrying the base64url-encoded HPKE encapsulated secret in Key
+   * Encryption.
+   *
+   * @see {@link https://www.ietf.org/archive/id/draft-ietf-jose-hpke-encrypt-22.html#section-4.1 draft-ietf-jose-hpke-encrypt-22, Section 4.1}
+   */
+  ek?: string
 
   /**
    * "crit" (Critical) Header Parameter: names of extensions that must be understood and processed;

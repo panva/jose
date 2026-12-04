@@ -18,6 +18,8 @@ const algToKem: Record<string, string> = {
   __proto__: null,
   'HPKE-12': 'ML-KEM-768',
   'HPKE-13': 'ML-KEM-1024',
+  'HPKE-12-KE': 'ML-KEM-768',
+  'HPKE-13-KE': 'ML-KEM-1024',
 }
 
 const stub: Pick<

@@ -135,8 +135,8 @@ export default (
       if (vector.input.zip && typeof globalThis.CompressionStream === 'undefined') {
         return false
       }
-      // Node.js KeyObjects cannot represent the HPKE-9 hybrid key.
-      if (keys !== lib && vector.input.alg === 'HPKE-9') return false
+      // Node.js KeyObjects cannot represent the HPKE-9 hybrid key in either mode.
+      if (keys !== lib && /^HPKE-9(?:-KE)?$/.test(vector.input.alg)) return false
       if (vector.input.enc === undefined) {
         return env.supported(vector.input.alg)
       }
@@ -156,6 +156,7 @@ export default (
     const execute = (vector: any) => async (t: typeof QUnit.assert) => {
       const dir = vector.input.alg === 'dir'
       const integrated = vector.input.enc === undefined
+      const verifyPlaintext = integrated || vector.input.alg.startsWith('HPKE-')
       const keyManagementAlgorithms = [vector.input.alg]
       const contentEncryptionAlgorithms = integrated ? undefined : [vector.input.enc]
       const decryptOptions = contentEncryptionAlgorithms
@@ -274,14 +275,14 @@ export default (
       )
       if (vector.output.json_flat) {
         const result = await flattened.decrypt(vector.output.json_flat, privateKey, decryptOptions)
-        if (integrated) {
+        if (verifyPlaintext) {
           t.deepEqual(result.plaintext, encode(vector.input.plaintext))
           t.deepEqual(result.additionalAuthenticatedData, encode(vector.input.aad))
         }
       }
       if (vector.output.compact) {
         const result = await compact.decrypt(vector.output.compact, privateKey, decryptOptions)
-        if (integrated) {
+        if (verifyPlaintext) {
           t.deepEqual(result.plaintext, encode(vector.input.plaintext))
         }
       }
