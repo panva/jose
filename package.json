@@ -172,7 +172,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/qunit": "^2.19.14",
     "@typescript/native": "npm:typescript@^7.0.2",
     "esbuild": "^0.28.2",
