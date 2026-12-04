@@ -91,6 +91,68 @@ test('raw ML-DSA public keys and seeds can verify and sign', async (t) => {
   assert.deepStrictEqual((await compactVerify(jws, publicKey)).payload, plaintext)
 })
 
+test('raw HPKE keys preserve the JOSE algorithm and work in its Key Management Mode', async (t) => {
+  const subtle = crypto.subtle as SubtleCrypto & {
+    encapsulateBits?: unknown
+    decapsulateBits?: unknown
+  }
+  if (
+    typeof subtle.encapsulateBits !== 'function' ||
+    typeof subtle.decapsulateBits !== 'function'
+  ) {
+    return t.skip('Web Crypto KEM operations unsupported in this runtime')
+  }
+
+  for (const [alg, otherAlg] of [
+    ['HPKE-9', 'HPKE-9-KE'],
+    ['HPKE-9-KE', 'HPKE-9'],
+    ['HPKE-12-KE', 'HPKE-12'],
+  ] as const) {
+    const raw = await exportRawKeyPair(alg)
+    if (!raw) {
+      t.diagnostic(`${alg} raw key formats unsupported in this runtime`)
+      continue
+    }
+
+    const publicKey = await importRawPublic(raw.rawPublic, alg)
+    const privateKey = await importRawSeed(raw.rawSeed, alg, { extractable: true })
+    assert.strictEqual((await exportJWK(publicKey)).alg, alg)
+    assert.strictEqual((await exportJWK(privateKey)).alg, alg)
+
+    const header = alg.endsWith('-KE') ? { alg, enc: 'A128GCM' } : { alg }
+    const otherHeader = otherAlg.endsWith('-KE')
+      ? { alg: otherAlg, enc: 'A128GCM' }
+      : { alg: otherAlg }
+    const mismatch = errorLike({
+      name: 'TypeError',
+      message: `Invalid key for this operation, its algorithm must be "${otherAlg}"`,
+    })
+    await assert.rejects(
+      new CompactEncrypt(plaintext).setProtectedHeader(otherHeader).encrypt(publicKey),
+      mismatch,
+    )
+
+    try {
+      await crypto.subtle.digest(
+        { name: 'cSHAKE256', outputLength: 256 } as AlgorithmIdentifier,
+        new Uint8Array(),
+      )
+    } catch (error) {
+      if (!(error instanceof DOMException) || error.name !== 'NotSupportedError') throw error
+      t.diagnostic(`${alg} encryption unsupported in this runtime`)
+      continue
+    }
+    const jwe = await new CompactEncrypt(plaintext).setProtectedHeader(header).encrypt(publicKey)
+    assert.deepStrictEqual((await compactDecrypt(jwe, privateKey)).plaintext, plaintext)
+
+    const otherPublicKey = await importRawPublic(raw.rawPublic, otherAlg)
+    const otherJwe = await new CompactEncrypt(plaintext)
+      .setProtectedHeader(otherHeader)
+      .encrypt(otherPublicKey)
+    await assert.rejects(compactDecrypt(otherJwe, privateKey), mismatch)
+  }
+})
+
 test('raw key import rejects unsupported algorithms and invalid inputs', async () => {
   const raw = new Uint8Array(32)
   const unsupported = errorLike({ code: 'ERR_JOSE_NOT_SUPPORTED' })

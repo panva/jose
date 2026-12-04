@@ -281,6 +281,7 @@ export function hpke(
     kty: ['AKP'],
     subtle,
     jwkAlg: name,
+    rawKeyFormats: ['raw-public', 'raw-seed'] as const,
     usages,
     ops: ['encapsulateBits', 'decapsulateBits'] as [string, string],
   }
