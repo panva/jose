@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.3.0](https://github.com/panva/jose/compare/v6.2.19...v6.3.0) (2026-12-05)
+
+### Features
+
+* add raw public key and seed imports ([c9cab00](https://github.com/panva/jose/commit/c9cab003e22aebb563b3e8521cf18aee2709c36c))
+* support SHA-3 in JWK thumbprints ([4bc88b7](https://github.com/panva/jose/commit/4bc88b7930de9f422315455fd6d540a9727d2311))
+
+### Documentation
+
+* use ML-DSA-44 and AES-256 in examples ([3270f9c](https://github.com/panva/jose/commit/3270f9c0ccaf159df2b1539f044cf7f1bc2d687c))
+
 ## [6.2.19](https://github.com/panva/jose/compare/v6.2.18...v6.2.19) (2026-11-30)
 
 ### Refactor
