@@ -1,4 +1,4 @@
-const { x } = require('tar')
+const { extractSync } = require('tar')
 
 const { execSync } = require('child_process')
 const { readFileSync, writeFileSync } = require('fs')
@@ -9,13 +9,12 @@ const opts = { stdio: 'inherit' }
 execSync('npm run docs', opts)
 execSync('npm pack', opts)
 execSync('rm -rf dist', opts)
-x({
-  f: `jose-${version}.tgz`,
-  strip: true,
+extractSync({
+  file: `jose-${version}.tgz`,
+  strip: 1,
   filter(loc) {
     return loc.startsWith('package/dist/')
   },
-  sync: true,
 })
 execSync('npm run build:bundle', opts)
 execSync('npm run build:bundle-min', opts)
