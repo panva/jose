@@ -37,7 +37,7 @@ const check = (value: unknown, description: string) => {
  * @example
  *
  * ```js
- * const { publicKey } = await jose.generateKeyPair('ML-DSA-44')
+ * const { publicKey } = await jose.generateKeyPair('HPKE-9')
  * const jwk = await jose.exportJWK(publicKey)
  * const thumbprint = await jose.calculateJwkThumbprint(jwk)
  *
@@ -123,7 +123,7 @@ export async function calculateJwkThumbprint(
  * @example
  *
  * ```js
- * const { publicKey } = await jose.generateKeyPair('ML-DSA-44')
+ * const { publicKey } = await jose.generateKeyPair('HPKE-9')
  * const jwk = await jose.exportJWK(publicKey)
  * const thumbprintUri = await jose.calculateJwkThumbprintUri(jwk)
  *

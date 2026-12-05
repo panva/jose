@@ -93,7 +93,13 @@ export async function prepareKey(
       )
     }
 
-    if (isCryptoKey(key)) return key
+    if (isCryptoKey(key)) {
+      const recordedAlgorithm = joseKeyAlgorithms.get(key)
+      if (recordedAlgorithm !== undefined && recordedAlgorithm !== alg) {
+        throw new TypeError(`Invalid key for this operation, its algorithm must be "${alg}"`)
+      }
+      return key
+    }
 
     keyObject = key as ConvertibleKeyObject
     if (keyObject.type === 'secret') {
@@ -123,6 +129,19 @@ export async function prepareKey(
 type Usage = 'sign' | 'verify' | 'encrypt' | 'decrypt'
 
 let cache: WeakMap<object, Record<string, CryptoKey>>
+
+/** Preserves JOSE identifiers that Web Crypto represents using the same native key algorithm. */
+export const joseKeyAlgorithms: WeakMap<types.CryptoKey, string> = new WeakMap()
+
+export function recordKeyAlgorithm(entry: KeyDescriptor, key: types.CryptoKey): types.CryptoKey {
+  // TODO(next major): Record, enforce, and export the algorithm for all imported and generated keys
+  // when a JOSE algorithm is supplied (from an explicit alg argument or as part of the JWK),
+  // including keys represented as Uint8Array.
+  if (entry.jwkAlg !== undefined) {
+    joseKeyAlgorithms.set(key, entry.alg)
+  }
+  return key
+}
 
 interface ConvertibleKeyObject extends types.KeyObject {
   export(): Uint8Array
@@ -304,20 +323,23 @@ export async function jwkToKey(
   const keyData: types.JWK = { ...jwk, ext: extractable ?? jwk.ext }
   // RFC 9964, Section 3 requires alg for AKP. Other algorithms are already resolved above.
   // Removing JOSE metadata here is a Web Crypto adapter choice, not a JWK format rule.
-  if (keyData.kty !== 'AKP') {
+  if (keyData.kty === 'AKP') {
+    keyData.alg = entry.jwkAlg ?? keyData.alg
+  } else {
     delete keyData.alg
   }
   delete keyData.use
 
   // Key-material validation is delegated to Web Crypto, including RFC 9964, Sections 4/7.3
   // seed-length validation for ML-DSA and RFC 7518, Section 6 public/private key encodings.
-  return crypto.subtle.importKey(
+  const key = await crypto.subtle.importKey(
     'jwk',
     keyData,
     algorithm,
     keyData.ext ?? !isPrivate,
     (jwk.key_ops as KeyUsage[]) ?? entry.usages[isPrivate ? 1 : 0],
   )
+  return recordKeyAlgorithm(entry, key)
 }
 
 /** Imports raw key bytes or validates a supplied CryptoKey against the operation's parameters. */

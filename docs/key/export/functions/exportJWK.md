@@ -24,9 +24,7 @@ as from its subpath export `'jose/key/export'`.
 ## Example
 
 ```js
-const { publicKey, privateKey } = await jose.generateKeyPair('ML-DSA-44', {
-  extractable: true,
-})
+const { publicKey, privateKey } = await jose.generateKeyPair('HPKE-9', { extractable: true })
 const privateJwk = await jose.exportJWK(privateKey)
 const publicJwk = await jose.exportJWK(publicKey)
 

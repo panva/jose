@@ -28,5 +28,5 @@ as from its subpath export `'jose/key/import'`.
 Given the raw private key seed bytes in `seed`
 
 ```js
-const privateKey = await jose.importRawSeed(seed, 'ML-DSA-44')
+const privateKey = await jose.importRawSeed(seed, 'HPKE-9')
 ```
