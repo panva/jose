@@ -21,8 +21,16 @@ import { JWSInvalid } from '../util/errors.js'
  * @example
  *
  * ```js
- * const jwt =
- *   'eyJqd2siOnsiY3J2IjoiUC0yNTYiLCJ4IjoiVU05ZzVuS25aWFlvdldBbE03NmNMejl2VG96UmpfX0NIVV9kT2wtZ09vRSIsInkiOiJkczhhZVF3MWwyY0RDQTdiQ2tPTnZ3REtwWEFidFhqdnFDbGVZSDhXc19VIiwia3R5IjoiRUMifSwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJ1cm46ZXhhbXBsZTppc3N1ZXIiLCJhdWQiOiJ1cm46ZXhhbXBsZTphdWRpZW5jZSIsImlhdCI6MTYwNDU4MDc5NH0.60boak3_dErnW47ZPty1C0nrjeVq86EN_eK0GOq6K8w2OA0thKoBxFK4j-NuU9yZ_A9UKGxPT_G87DladBaV9g'
+ * const alg = 'ML-DSA-44'
+ * const { publicKey, privateKey } = await jose.generateKeyPair(alg)
+ * const jwk = await jose.exportJWK(publicKey)
+ *
+ * const jwt = await new jose.SignJWT()
+ *   .setProtectedHeader({ alg, jwk })
+ *   .setIssuer('urn:example:issuer')
+ *   .setAudience('urn:example:audience')
+ *   .setIssuedAt()
+ *   .sign(privateKey)
  *
  * const { payload, protectedHeader } = await jose.jwtVerify(jwt, jose.EmbeddedJWK, {
  *   issuer: 'urn:example:issuer',

@@ -80,18 +80,22 @@ export interface GeneralVerifyGetKey<
  * @example
  *
  * ```js
- * const jws = {
- *   payload: 'SXTigJlzIGEgZGFuZ2Vyb3VzIGJ1c2luZXNzLCBGcm9kbywgZ29pbmcgb3V0IHlvdXIgZG9vci4',
- *   signatures: [
- *     {
- *       signature:
- *         'FVVOXwj6kD3DqdfD9yYqfT2W9jv-Nop4kOehp_DeDGNB5dQNSPRvntBY6xH3uxlCxE8na9d_kyhYOcanpDJ0EA',
- *       protected: 'eyJhbGciOiJFUzI1NiJ9',
- *     },
- *   ],
- * }
+ * const alg = 'ML-DSA-44'
+ * const firstKeyPair = await jose.generateKeyPair(alg)
+ * const secondKeyPair = await jose.generateKeyPair(alg)
+ * const firstKid = await jose.calculateJwkThumbprint(firstKeyPair.publicKey)
+ * const secondKid = await jose.calculateJwkThumbprint(secondKeyPair.publicKey)
  *
- * const { payload, protectedHeader } = await jose.generalVerify(jws, publicKey)
+ * const jws = await new jose.GeneralSign(
+ *   new TextEncoder().encode('It’s a dangerous business, Frodo, going out your door.'),
+ * )
+ *   .addSignature(firstKeyPair.privateKey)
+ *   .setProtectedHeader({ alg, kid: firstKid })
+ *   .addSignature(secondKeyPair.privateKey)
+ *   .setProtectedHeader({ alg, kid: secondKid })
+ *   .sign()
+ *
+ * const { payload, protectedHeader } = await jose.generalVerify(jws, secondKeyPair.publicKey)
  *
  * console.log(protectedHeader)
  * console.log(new TextDecoder().decode(payload))

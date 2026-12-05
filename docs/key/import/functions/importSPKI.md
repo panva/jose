@@ -29,11 +29,8 @@ as from its subpath export `'jose/key/import'`.
 
 ## Example
 
+Given a PEM-encoded SPKI string named `spki`
+
 ```js
-const algorithm = 'ES256'
-const spki = `-----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEFlHHWfLk0gLBbsLTcuCrbCqoHqmM
-YJepMC+Q+Dd6RBmBiA41evUsNMwLeN+PNFqib+xwi9JkJ8qhZkq8Y/IzGg==
------END PUBLIC KEY-----`
-const ecPublicKey = await jose.importSPKI(spki, algorithm)
+const publicKey = await jose.importSPKI(spki, 'ML-DSA-44')
 ```

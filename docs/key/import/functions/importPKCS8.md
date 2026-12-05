@@ -30,11 +30,9 @@ as from its subpath export `'jose/key/import'`.
 ## Example
 
 ```js
-const algorithm = 'ES256'
 const pkcs8 = `-----BEGIN PRIVATE KEY-----
-MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgiyvo0X+VQ0yIrOaN
-nlrnUclopnvuuMfoc8HHly3505OhRANCAAQWUcdZ8uTSAsFuwtNy4KtsKqgeqYxg
-l6kwL5D4N3pEGYGIDjV69Sw0zAt43480WqJv7HCL0mQnyqFmSrxj8jMa
+MDQCAQAwCwYJYIZIAWUDBAMRBCKAIDBkQzr9q8WHkn48GlyAa6+1IMf7DqxAlPz9
++RQvraPD
 -----END PRIVATE KEY-----`
-const ecPrivateKey = await jose.importPKCS8(pkcs8, algorithm)
+const privateKey = await jose.importPKCS8(pkcs8, 'ML-DSA-44')
 ```

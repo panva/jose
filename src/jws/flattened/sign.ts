@@ -20,10 +20,13 @@ import { assertNotSet, assertUint8Array } from '../../lib/validate.js'
  * @example
  *
  * ```js
+ * const alg = 'ML-DSA-44'
+ * const { privateKey } = await jose.generateKeyPair(alg)
+ *
  * const jws = await new jose.FlattenedSign(
  *   new TextEncoder().encode('It’s a dangerous business, Frodo, going out your door.'),
  * )
- *   .setProtectedHeader({ alg: 'ES256' })
+ *   .setProtectedHeader({ alg })
  *   .sign(privateKey)
  *
  * console.log(jws)

@@ -28,15 +28,11 @@ const check = (value: unknown, description: string) => {
  * @example
  *
  * ```js
- * const thumbprint = await jose.calculateJwkThumbprint({
- *   kty: 'EC',
- *   crv: 'P-256',
- *   x: 'jJ6Flys3zK9jUhnOHf6G49Dyp5hah6CNP84-gY-n9eo',
- *   y: 'nhI6iD5eFXgBTLt_1p3aip-5VbZeMhxeFSpjfEAf7Ww',
- * })
+ * const { publicKey } = await jose.generateKeyPair('ML-DSA-44')
+ * const jwk = await jose.exportJWK(publicKey)
+ * const thumbprint = await jose.calculateJwkThumbprint(jwk)
  *
  * console.log(thumbprint)
- * // 'w9eYdC6_s_tLQ8lH6PUpc0mddazaqtPgeC2IgWDiqY8'
  * ```
  *
  * @param key Key to calculate the thumbprint for.
@@ -120,15 +116,11 @@ export async function calculateJwkThumbprint(
  * @example
  *
  * ```js
- * const thumbprintUri = await jose.calculateJwkThumbprintUri({
- *   kty: 'EC',
- *   crv: 'P-256',
- *   x: 'jJ6Flys3zK9jUhnOHf6G49Dyp5hah6CNP84-gY-n9eo',
- *   y: 'nhI6iD5eFXgBTLt_1p3aip-5VbZeMhxeFSpjfEAf7Ww',
- * })
+ * const { publicKey } = await jose.generateKeyPair('ML-DSA-44')
+ * const jwk = await jose.exportJWK(publicKey)
+ * const thumbprintUri = await jose.calculateJwkThumbprintUri(jwk)
  *
  * console.log(thumbprintUri)
- * // 'urn:ietf:params:oauth:jwk-thumbprint:sha-256:w9eYdC6_s_tLQ8lH6PUpc0mddazaqtPgeC2IgWDiqY8'
  * ```
  *
  * @param key Key to calculate the thumbprint for.

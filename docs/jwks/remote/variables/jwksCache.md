@@ -41,6 +41,7 @@ The intended use pattern is:
 // Prerequisites
 let url!: URL
 let jwt!: string
+let algorithms!: string[] // Configured for the issuer.
 let getPreviouslyCachedJWKS!: () => Promise<jose.ExportedJWKSCache>
 let storeNewJWKScache!: (cache: jose.ExportedJWKSCache) => Promise<void>
 
@@ -53,7 +54,7 @@ const JWKS = jose.createRemoteJWKSet(url, {
 })
 
 // Use JSON Web Key Set cache
-await jose.jwtVerify(jwt, JWKS)
+await jose.jwtVerify(jwt, JWKS, { algorithms })
 
 if (uat !== jwksCache.uat) {
   // Update JSON Web Key Set cache

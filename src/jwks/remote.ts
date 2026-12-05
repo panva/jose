@@ -248,6 +248,7 @@ async function fetchJwks(
  * // Prerequisites
  * let url!: URL
  * let jwt!: string
+ * let algorithms!: string[] // Configured for the issuer.
  * let getPreviouslyCachedJWKS!: () => Promise<jose.ExportedJWKSCache>
  * let storeNewJWKScache!: (cache: jose.ExportedJWKSCache) => Promise<void>
  *
@@ -260,7 +261,7 @@ async function fetchJwks(
  * })
  *
  * // Use JSON Web Key Set cache
- * await jose.jwtVerify(jwt, JWKS)
+ * await jose.jwtVerify(jwt, JWKS, { algorithms })
  *
  * if (uat !== jwksCache.uat) {
  *   // Update JSON Web Key Set cache
@@ -381,9 +382,10 @@ function validateDuration(value: number | undefined, fallback: number, option: s
  * @example
  *
  * ```js
- * const JWKS = jose.createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
+ * const JWKS = jose.createRemoteJWKSet(new URL('https://issuer.example/jwks'))
  *
  * const { payload, protectedHeader } = await jose.jwtVerify(jwt, JWKS, {
+ *   algorithms: ['ML-DSA-44'],
  *   issuer: 'urn:example:issuer',
  *   audience: 'urn:example:audience',
  * })
@@ -397,6 +399,7 @@ function validateDuration(value: number | undefined, fallback: number, option: s
  *
  * ```js
  * const options = {
+ *   algorithms: ['ML-DSA-44'],
  *   issuer: 'urn:example:issuer',
  *   audience: 'urn:example:audience',
  * }

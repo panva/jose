@@ -12,13 +12,19 @@ from its subpath export `'jose/jws/general/sign'`.
 ## Example
 
 ```js
+const alg = 'ML-DSA-44'
+const firstKeyPair = await jose.generateKeyPair(alg)
+const secondKeyPair = await jose.generateKeyPair(alg)
+const firstKid = await jose.calculateJwkThumbprint(firstKeyPair.publicKey)
+const secondKid = await jose.calculateJwkThumbprint(secondKeyPair.publicKey)
+
 const jws = await new jose.GeneralSign(
   new TextEncoder().encode('It’s a dangerous business, Frodo, going out your door.'),
 )
-  .addSignature(ecPrivateKey)
-  .setProtectedHeader({ alg: 'ES256' })
-  .addSignature(rsaPrivateKey)
-  .setProtectedHeader({ alg: 'PS256' })
+  .addSignature(firstKeyPair.privateKey)
+  .setProtectedHeader({ alg, kid: firstKid })
+  .addSignature(secondKeyPair.privateKey)
+  .setProtectedHeader({ alg, kid: secondKid })
   .sign()
 
 console.log(jws)

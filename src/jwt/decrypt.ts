@@ -87,9 +87,11 @@ export function jwtDecrypt<
  * @example
  *
  * ```js
- * const secret = jose.base64url.decode('zH4NRP1HMALxxCFnRZABFA7GOJtzU_gIj02alfL1lvI')
+ * const secret = jose.base64url.decode(
+ *   '3rVRnHfh65XAlc_Zo_vh4QHqibhiV2j6oliDhTquR6BXawLj96iZFOEJ070byJsGokW-n-O_hUXj4vJTsyzhcA',
+ * )
  * const jwt =
- *   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..MB66qstZBPxAXKdsjet_lA.WHbtJTl4taHp7otOHLq3hBvv0yNPsPEKHYInmCPdDDeyV1kU-f-tGEiU4FxlSqkqAT2hVs8_wMNiQFAzPU1PUgIqWCPsBrPP3TtxYsrtwagpn4SvCsUsx0Mhw9ZhliAO8CLmCBQkqr_T9AcYsz5uZw.7nX9m7BGUu_u1p1qFHzyIg'
+ *   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..iqbhbzt1evf9YaBrBpxjNw.ou0by_2AifDXwoWu8bN5n5JcdLUKv4t-yW1IQlRvORkd-KcWuu0vJUT0QWwa0E0aVwstwwfp6gu7dZCfej8w1g9MAUavc-Quyc5hPM9kR_UFhok5a_aB_LA-0Pxq20vzHDFDNe29wAYWOEacZsVSHQ.Q6z5xYTbfZIXb9MASH2Veu6QGo2n-O2btINepLf4DPM'
  *
  * const { payload, protectedHeader } = await jose.jwtDecrypt(jwt, secret, {
  *   issuer: 'urn:example:issuer',

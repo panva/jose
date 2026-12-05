@@ -35,9 +35,10 @@ as from its subpath export `'jose/jwks/remote'`.
 ## Examples
 
 ```js
-const JWKS = jose.createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
+const JWKS = jose.createRemoteJWKSet(new URL('https://issuer.example/jwks'))
 
 const { payload, protectedHeader } = await jose.jwtVerify(jwt, JWKS, {
+  algorithms: ['ML-DSA-44'],
   issuer: 'urn:example:issuer',
   audience: 'urn:example:audience',
 })
@@ -49,6 +50,7 @@ Opting-in to multiple JWKS matches using `createRemoteJWKSet`
 
 ```js
 const options = {
+  algorithms: ['ML-DSA-44'],
   issuer: 'urn:example:issuer',
   audience: 'urn:example:audience',
 }

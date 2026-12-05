@@ -28,8 +28,14 @@ as from its subpath export `'jose/jws/compact/verify'`.
 ### Example
 
 ```js
-const jws =
-  'eyJhbGciOiJFUzI1NiJ9.SXTigJlzIGEgZGFuZ2Vyb3VzIGJ1c2luZXNzLCBGcm9kbywgZ29pbmcgb3V0IHlvdXIgZG9vci4.kkAs_gPPxWMI3rHuVlxHaTPfDWDoqdI8jSvuSmqV-8IHIWXg9mcAeC9ggV-45ZHRbiRJ3obUIFo1rHphPA5URg'
+const alg = 'ML-DSA-44'
+const { publicKey, privateKey } = await jose.generateKeyPair(alg)
+
+const jws = await new jose.CompactSign(
+  new TextEncoder().encode('It’s a dangerous business, Frodo, going out your door.'),
+)
+  .setProtectedHeader({ alg })
+  .sign(privateKey)
 
 const { payload, protectedHeader } = await jose.compactVerify(jws, publicKey)
 

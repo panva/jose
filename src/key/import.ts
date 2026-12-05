@@ -48,13 +48,10 @@ export interface KeyImportOptions {
  *
  * @example
  *
+ * Given a PEM-encoded SPKI string named `spki`
+ *
  * ```js
- * const algorithm = 'ES256'
- * const spki = `-----BEGIN PUBLIC KEY-----
- * MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEFlHHWfLk0gLBbsLTcuCrbCqoHqmM
- * YJepMC+Q+Dd6RBmBiA41evUsNMwLeN+PNFqib+xwi9JkJ8qhZkq8Y/IzGg==
- * -----END PUBLIC KEY-----`
- * const ecPublicKey = await jose.importSPKI(spki, algorithm)
+ * const publicKey = await jose.importSPKI(spki, 'ML-DSA-44')
  * ```
  *
  * @param spki PEM-encoded SPKI string
@@ -84,19 +81,10 @@ export async function importSPKI(
  *
  * @example
  *
+ * Given a PEM-encoded X.509 certificate string named `x509`
+ *
  * ```js
- * const algorithm = 'ES256'
- * const x509 = `-----BEGIN CERTIFICATE-----
- * MIIBXjCCAQSgAwIBAgIGAXvykuMKMAoGCCqGSM49BAMCMDYxNDAyBgNVBAMMK3Np
- * QXBNOXpBdk1VaXhXVWVGaGtjZXg1NjJRRzFyQUhXaV96UlFQTVpQaG8wHhcNMjEw
- * OTE3MDcwNTE3WhcNMjIwNzE0MDcwNTE3WjA2MTQwMgYDVQQDDCtzaUFwTTl6QXZN
- * VWl4V1VlRmhrY2V4NTYyUUcxckFIV2lfelJRUE1aUGhvMFkwEwYHKoZIzj0CAQYI
- * KoZIzj0DAQcDQgAE8PbPvCv5D5xBFHEZlBp/q5OEUymq7RIgWIi7tkl9aGSpYE35
- * UH+kBKDnphJO3odpPZ5gvgKs2nwRWcrDnUjYLDAKBggqhkjOPQQDAgNIADBFAiEA
- * 1yyMTRe66MhEXID9+uVub7woMkNYd0LhSHwKSPMUUTkCIFQGsfm1ecXOpeGOufAh
- * v+A1QWZMuTWqYt+uh/YSRNDn
- * -----END CERTIFICATE-----`
- * const ecPublicKey = await jose.importX509(x509, algorithm)
+ * const publicKey = await jose.importX509(x509, 'ML-DSA-44')
  * ```
  *
  * @param x509 X.509 certificate string
@@ -127,13 +115,11 @@ export async function importX509(
  * @example
  *
  * ```js
- * const algorithm = 'ES256'
  * const pkcs8 = `-----BEGIN PRIVATE KEY-----
- * MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgiyvo0X+VQ0yIrOaN
- * nlrnUclopnvuuMfoc8HHly3505OhRANCAAQWUcdZ8uTSAsFuwtNy4KtsKqgeqYxg
- * l6kwL5D4N3pEGYGIDjV69Sw0zAt43480WqJv7HCL0mQnyqFmSrxj8jMa
+ * MDQCAQAwCwYJYIZIAWUDBAMRBCKAIDBkQzr9q8WHkn48GlyAa6+1IMf7DqxAlPz9
+ * +RQvraPD
  * -----END PRIVATE KEY-----`
- * const ecPrivateKey = await jose.importPKCS8(pkcs8, algorithm)
+ * const privateKey = await jose.importPKCS8(pkcs8, 'ML-DSA-44')
  * ```
  *
  * @param pkcs8 PEM-encoded PKCS #8 string
@@ -167,25 +153,11 @@ export async function importPKCS8(
  *
  * @example
  *
- * ```js
- * const ecPublicKey = await jose.importJWK(
- *   {
- *     crv: 'P-256',
- *     kty: 'EC',
- *     x: 'ySK38C1jBdLwDsNWKzzBHqKYEE5Cgv-qjWvorUXk9fw',
- *     y: '_LeQBw07cf5t57Iavn4j-BqJsAD1dpoz8gokd3sBsOo',
- *   },
- *   'ES256',
- * )
+ * Given the base64url-encoded public key bytes in `pub`
  *
- * const rsaPublicKey = await jose.importJWK(
- *   {
- *     kty: 'RSA',
- *     e: 'AQAB',
- *     n: '12oBZRhCiZFJLcPg59LkZZ9mdhSMTKAQZYq32k_ti5SBB6jerkh-WzOMAO664r_qyLkqHUSp3u5SbXtseZEpN3XPWGKSxjsy-1JyEFTdLSYe6f9gfrmxkUF_7DTpq0gn6rntP05g2-wFW50YO7mosfdslfrTJYWHFhJALabAeYirYD7-9kqq9ebfFMF4sRRELbv9oi36As6Q9B3Qb5_C1rAzqfao_PCsf9EPsTZsVVVkA5qoIAr47lo1ipfiBPxUCCNSdvkmDTYgvvRm6ZoMjFbvOtgyts55fXKdMWv7I9HMD5HwE9uW839PWA514qhbcIsXEYSFMPMV6fnlsiZvQQ',
- *   },
- *   'PS256',
- * )
+ * ```js
+ * const jwk = { kty: 'AKP', alg: 'ML-DSA-44', pub }
+ * const publicKey = await jose.importJWK(jwk)
  * ```
  *
  * @param jwk JSON Web Key.

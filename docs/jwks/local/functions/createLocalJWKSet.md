@@ -33,25 +33,24 @@ as from its subpath export `'jose/jwks/local'`.
 ## Examples
 
 ```js
+const alg = 'ML-DSA-44'
+const { publicKey, privateKey } = await jose.generateKeyPair(alg)
+const { publicKey: previousPublicKey } = await jose.generateKeyPair(alg)
 const JWKS = jose.createLocalJWKSet({
   keys: [
-    {
-      kty: 'RSA',
-      e: 'AQAB',
-      n: '12oBZRhCiZFJLcPg59LkZZ9mdhSMTKAQZYq32k_ti5SBB6jerkh-WzOMAO664r_qyLkqHUSp3u5SbXtseZEpN3XPWGKSxjsy-1JyEFTdLSYe6f9gfrmxkUF_7DTpq0gn6rntP05g2-wFW50YO7mosfdslfrTJYWHFhJALabAeYirYD7-9kqq9ebfFMF4sRRELbv9oi36As6Q9B3Qb5_C1rAzqfao_PCsf9EPsTZsVVVkA5qoIAr47lo1ipfiBPxUCCNSdvkmDTYgvvRm6ZoMjFbvOtgyts55fXKdMWv7I9HMD5HwE9uW839PWA514qhbcIsXEYSFMPMV6fnlsiZvQQ',
-      alg: 'PS256',
-    },
-    {
-      crv: 'P-256',
-      kty: 'EC',
-      x: 'ySK38C1jBdLwDsNWKzzBHqKYEE5Cgv-qjWvorUXk9fw',
-      y: '_LeQBw07cf5t57Iavn4j-BqJsAD1dpoz8gokd3sBsOo',
-      alg: 'ES256',
-    },
+    { ...(await jose.exportJWK(previousPublicKey)), kid: 'previous' },
+    { ...(await jose.exportJWK(publicKey)), kid: 'current' },
   ],
 })
 
+const jwt = await new jose.SignJWT()
+  .setProtectedHeader({ alg, kid: 'current' })
+  .setIssuer('urn:example:issuer')
+  .setAudience('urn:example:audience')
+  .sign(privateKey)
+
 const { payload, protectedHeader } = await jose.jwtVerify(jwt, JWKS, {
+  algorithms: ['ML-DSA-44'],
   issuer: 'urn:example:issuer',
   audience: 'urn:example:audience',
 })
@@ -59,10 +58,11 @@ console.log(protectedHeader)
 console.log(payload)
 ```
 
-Opting-in to multiple JWKS matches using `createLocalJWKSet`
+Omit `kid` when signing the JWT above to try multiple matching keys with the same key set.
 
 ```js
 const options = {
+  algorithms: ['ML-DSA-44'],
   issuer: 'urn:example:issuer',
   audience: 'urn:example:audience',
 }

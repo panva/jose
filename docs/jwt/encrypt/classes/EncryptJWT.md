@@ -12,9 +12,11 @@ from its subpath export `'jose/jwt/encrypt'`.
 ## Example
 
 ```js
-const secret = jose.base64url.decode('zH4NRP1HMALxxCFnRZABFA7GOJtzU_gIj02alfL1lvI')
+const secret = jose.base64url.decode(
+  '3rVRnHfh65XAlc_Zo_vh4QHqibhiV2j6oliDhTquR6BXawLj96iZFOEJ070byJsGokW-n-O_hUXj4vJTsyzhcA',
+)
 const jwt = await new jose.EncryptJWT({ 'urn:example:claim': true })
-  .setProtectedHeader({ alg: 'dir', enc: 'A128CBC-HS256' })
+  .setProtectedHeader({ alg: 'dir', enc: 'A256CBC-HS512' })
   .setIssuedAt()
   .setIssuer('urn:example:issuer')
   .setAudience('urn:example:audience')

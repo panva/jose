@@ -42,18 +42,19 @@ export interface FlattenedVerifyGetKey<
  * @example
  *
  * ```js
- * const decoder = new TextDecoder()
- * const jws = {
- *   signature:
- *     'FVVOXwj6kD3DqdfD9yYqfT2W9jv-Nop4kOehp_DeDGNB5dQNSPRvntBY6xH3uxlCxE8na9d_kyhYOcanpDJ0EA',
- *   payload: 'SXTigJlzIGEgZGFuZ2Vyb3VzIGJ1c2luZXNzLCBGcm9kbywgZ29pbmcgb3V0IHlvdXIgZG9vci4',
- *   protected: 'eyJhbGciOiJFUzI1NiJ9',
- * }
+ * const alg = 'ML-DSA-44'
+ * const { publicKey, privateKey } = await jose.generateKeyPair(alg)
+ *
+ * const jws = await new jose.FlattenedSign(
+ *   new TextEncoder().encode('It’s a dangerous business, Frodo, going out your door.'),
+ * )
+ *   .setProtectedHeader({ alg })
+ *   .sign(privateKey)
  *
  * const { payload, protectedHeader } = await jose.flattenedVerify(jws, publicKey)
  *
  * console.log(protectedHeader)
- * console.log(decoder.decode(payload))
+ * console.log(new TextDecoder().decode(payload))
  * ```
  *
  * @param jws Flattened JWS.

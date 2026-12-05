@@ -25,15 +25,11 @@ as from its subpath export `'jose/jwk/thumbprint'`.
 ## Example
 
 ```js
-const thumbprintUri = await jose.calculateJwkThumbprintUri({
-  kty: 'EC',
-  crv: 'P-256',
-  x: 'jJ6Flys3zK9jUhnOHf6G49Dyp5hah6CNP84-gY-n9eo',
-  y: 'nhI6iD5eFXgBTLt_1p3aip-5VbZeMhxeFSpjfEAf7Ww',
-})
+const { publicKey } = await jose.generateKeyPair('ML-DSA-44')
+const jwk = await jose.exportJWK(publicKey)
+const thumbprintUri = await jose.calculateJwkThumbprintUri(jwk)
 
 console.log(thumbprintUri)
-// 'urn:ietf:params:oauth:jwk-thumbprint:sha-256:w9eYdC6_s_tLQ8lH6PUpc0mddazaqtPgeC2IgWDiqY8'
 ```
 
 ## See
