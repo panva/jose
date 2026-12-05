@@ -41,6 +41,7 @@ function ecdsa(crv: string, bits: number): Entry {
   return {
     kty: ['EC'],
     crv,
+    rawKeyFormats: ['raw'],
     subtle: { name: 'ECDSA', namedCurve: crv },
     signing: { name: 'ECDSA', hash: `SHA-${bits}` },
     usages: sig,
@@ -53,6 +54,7 @@ function eddsa(): Entry {
   return {
     kty: ['OKP'],
     crv: 'Ed25519',
+    rawKeyFormats: ['raw'],
     subtle,
     signing: subtle,
     usages: sig,
@@ -66,6 +68,7 @@ function mldsa(parameterSet: 44 | 65 | 87): Entry {
   const subtle = { name }
   return {
     kty: ['AKP'],
+    rawKeyFormats: ['raw-public', 'raw-seed'],
     subtle,
     signing: subtle,
     usages: sig,

@@ -75,6 +75,7 @@ function rsaes(bits: number): AlgEntry {
 function ecdh(mode: 'direct-key-agreement' | 'key-agreement-with-key-wrapping'): AlgEntry {
   return {
     kty: ['EC', 'OKP'],
+    rawKeyFormats: ['raw'],
     mode,
     subtle: { name: 'ECDH' },
     resolve: ({ kty, crv, asymmetricKeyType }) => {

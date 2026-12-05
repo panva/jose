@@ -3,7 +3,7 @@ import type { KeyDescriptor } from './key_descriptor.js'
 import { JWS } from './jws_algorithms.js'
 import { JWE } from './jwe_algorithms.js'
 
-/** The PEM and key generation APIs take "alg" as an argument rather than reading it from a JWK. */
+/** Error label for APIs that take "alg" as an argument. */
 export const algArgument = '"alg" (Algorithm)'
 
 export function unsupportedAlg(source = 'JWK "alg" (Algorithm) Parameter'): never {

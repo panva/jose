@@ -12,6 +12,7 @@ Cryptographic key import functions
 | Interface | Description |
 | ------ | ------ |
 | [KeyImportOptions](interfaces/KeyImportOptions.md) | Key import options. |
+| [RawPublicKeyImportOptions](interfaces/RawPublicKeyImportOptions.md) | Raw public key import options. |
 
 ## Type Aliases
 
@@ -25,5 +26,7 @@ Cryptographic key import functions
 | ------ | ------ |
 | [importJWK](functions/importJWK.md) | Imports a JWK as a [CryptoKey](https://developer.mozilla.org/docs/Web/API/CryptoKey) or [Uint8Array](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array). Asymmetric imports require either the "alg" argument or JWK "alg" parameter. For AKP keys, the JWK "alg" parameter is required and must match the argument when provided. |
 | [importPKCS8](functions/importPKCS8.md) | Imports a PEM-encoded PKCS #8 string as a [CryptoKey](https://developer.mozilla.org/docs/Web/API/CryptoKey). |
+| [importRawPublic](functions/importRawPublic.md) | Imports a public key from raw bytes. |
+| [importRawSeed](functions/importRawSeed.md) | Imports a private key from a raw seed. |
 | [importSPKI](functions/importSPKI.md) | Imports a PEM-encoded SPKI string as a [CryptoKey](https://developer.mozilla.org/docs/Web/API/CryptoKey). |
 | [importX509](functions/importX509.md) | Imports a PEM-encoded X.509 certificate's public key as a [CryptoKey](https://developer.mozilla.org/docs/Web/API/CryptoKey). |

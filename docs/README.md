@@ -56,6 +56,8 @@ The `jose` module supports importing, exporting, and generating keys and secrets
   - [Public Key Import (SPKI)](key/import/functions/importSPKI.md)
   - [Public Key Import (X.509 Certificate)](key/import/functions/importX509.md)
   - [Private Key Import (PKCS #8)](key/import/functions/importPKCS8.md)
+  - [Raw Public Key Import](key/import/functions/importRawPublic.md)
+  - [Raw Private Seed Import](key/import/functions/importRawSeed.md)
 - Key and Secret Generation Functions
   - [Asymmetric Key Pair Generation](key/generate_key_pair/functions/generateKeyPair.md)
   - [Symmetric Secret Generation](key/generate_secret/functions/generateSecret.md)

@@ -12,11 +12,14 @@ const opts = { stdio: 'inherit' }
 const openUnions = [
   'GenerateKeyPairAlgorithm',
   'GenerateSecretAlgorithm',
+  'ImportRawPublicAlgorithm',
+  'ImportRawSeedAlgorithm',
   'JWEContentEncryptionAlgorithm',
   'JWEKeyManagementAlgorithm',
   'JWKKeyType',
   'JWSAlgorithm',
   'JWTClaimValidationReason',
+  'RawPublicKeyImportCurve',
 ]
 
 // docs/README.md is hand-written, typedoc must not clobber it

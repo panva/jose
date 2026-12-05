@@ -23,6 +23,8 @@ export interface KeyDescriptor {
   secret?: boolean
   /** WebCrypto parameters for importing, generating, and asserting a key's shape. */
   subtle: { name: string; hash?: string; namedCurve?: string; length?: number }
+  /** Web Crypto formats for importing the raw public key and, when supported, private key seed. */
+  rawKeyFormats?: readonly [publicKey: 'raw' | 'raw-public', privateKey?: 'raw-seed']
   /** Key usages, ordered as public then private. */
   usages: [publicKey: KeyUsage[], privateKey: KeyUsage[]]
   /**

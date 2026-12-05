@@ -5,7 +5,13 @@
 // claims goes away. Run via `npm run typecheck:types`.
 import * as jose from 'jose'
 import type { GeneratedSecret } from 'jose/key/generate/secret'
-import type { ImportedJWK } from 'jose/key/import'
+import type {
+  ImportedJWK,
+  ImportRawPublicAlgorithm,
+  ImportRawSeedAlgorithm,
+  RawPublicKeyImportCurve,
+  RawPublicKeyImportOptions,
+} from 'jose/key/import'
 import { createPrivateKey, type webcrypto } from 'node:crypto'
 
 type Equals<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never
@@ -316,6 +322,24 @@ async function generateSecretNarrowing(alg: string) {
   const _importedEc: Equals<ImportedJWK<{ kty: 'EC' }>, jose.CryptoKey> = true
   const _generatedCbc: Equals<GeneratedSecret<'A128CBC-HS256'>, Uint8Array> = true
   const _generatedHmac: Equals<GeneratedSecret<'HS256'>, jose.CryptoKey> = true
+}
+
+/* Raw asymmetric key import types are exported from both entry points. */
+{
+  const _publicAlg: Equals<ImportRawPublicAlgorithm, jose.ImportRawPublicAlgorithm> = true
+  const _seedAlg: Equals<ImportRawSeedAlgorithm, jose.ImportRawSeedAlgorithm> = true
+  const _curve: Equals<RawPublicKeyImportCurve, jose.RawPublicKeyImportCurve> = true
+  const _options: Equals<RawPublicKeyImportOptions, jose.RawPublicKeyImportOptions> = true
+  const _publicKeyBytes: Equals<Parameters<typeof jose.importRawPublic>[0], Uint8Array> = true
+  const _seedBytes: Equals<Parameters<typeof jose.importRawSeed>[0], Uint8Array> = true
+}
+
+/* Raw asymmetric key imports accept widened strings and resolve to CryptoKey. */
+async function importRawKeyTypes(keyData: Uint8Array) {
+  const publicKey = await jose.importRawPublic(keyData, anyString, { crv: anyString })
+  const privateKey = await jose.importRawSeed(keyData, anyString)
+  const _publicKey: Equals<typeof publicKey, jose.CryptoKey> = true
+  const _privateKey: Equals<typeof privateKey, jose.CryptoKey> = true
 }
 
 /* Errors: instanceof narrows, the code discriminant narrows AnyJOSEError, cause is typed, and a

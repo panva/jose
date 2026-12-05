@@ -10,9 +10,9 @@
 import { decode as decodeBase64URL } from '../util/base64url.js'
 import { fromSPKI, fromPKCS8, fromX509 } from '../lib/asn1.js'
 import { jwkToKey, validateExtractableOption, normalizeJwk } from '../lib/key.js'
-import { keyAlgorithm } from '../lib/key_algorithm.js'
+import { algArgument, keyAlgorithm, unsupportedAlg } from '../lib/key_algorithm.js'
 import { JOSENotSupported } from '../util/errors.js'
-import { isObject } from '../lib/validate.js'
+import { assertUint8Array, isObject } from '../lib/validate.js'
 
 import type * as types from '../types.d.ts'
 
@@ -34,6 +34,137 @@ export interface KeyImportOptions {
    * defaults to false for private keys, true otherwise.
    */
   extractable?: boolean
+}
+
+/**
+ * Algorithms supported by {@link importRawSeed}, subject to runtime support.
+ *
+ * @ignore
+ */
+export type ImportRawSeedAlgorithm = 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87' | (string & {})
+
+/**
+ * Algorithms supported by {@link importRawPublic}, subject to runtime support.
+ *
+ * @ignore
+ */
+export type ImportRawPublicAlgorithm =
+  | 'ES256'
+  | 'ES384'
+  | 'ES512'
+  | 'EdDSA'
+  | 'Ed25519'
+  | 'ECDH-ES'
+  | 'ECDH-ES+A128KW'
+  | 'ECDH-ES+A192KW'
+  | 'ECDH-ES+A256KW'
+  | ImportRawSeedAlgorithm
+
+/**
+ * Curves supported by {@link importRawPublic}, subject to the algorithm and runtime.
+ *
+ * @ignore
+ */
+export type RawPublicKeyImportCurve =
+  'P-256' | 'P-384' | 'P-521' | 'Ed25519' | 'X25519' | (string & {})
+
+/** Raw public key import options. */
+export interface RawPublicKeyImportOptions extends KeyImportOptions {
+  /** EC curve or OKP key subtype. Required for ECDH-ES and its Key Wrapping variants. */
+  crv?: RawPublicKeyImportCurve
+}
+
+async function importRawKey(
+  keyData: Uint8Array,
+  alg: string,
+  isPublic: boolean,
+  options?: RawPublicKeyImportOptions,
+): Promise<types.CryptoKey> {
+  const extractable = validateExtractableOption(options?.extractable)
+  const entry = keyAlgorithm(alg, algArgument)
+  const keyIndex = isPublic ? 0 : 1
+  const format = entry.rawKeyFormats?.[keyIndex]
+  if (!format) {
+    unsupportedAlg(algArgument)
+  }
+
+  let algorithm = entry.subtle
+  if (format === 'raw') {
+    const crv = options?.crv
+    if (entry.resolve) {
+      if (typeof crv !== 'string' || crv === '') {
+        throw new TypeError(`The "crv" option must be a non-empty string for ${alg}`)
+      }
+      algorithm = entry.resolve({ crv })
+    } else if (entry.crv !== undefined && crv !== undefined && crv !== entry.crv) {
+      throw new JOSENotSupported(
+        `Invalid or unsupported crv option provided, the only supported value for ${alg} is ${entry.crv}`,
+      )
+    }
+  }
+
+  return crypto.subtle.importKey(
+    // The DOM types only declare the legacy raw key format.
+    format as 'raw',
+    keyData as Uint8Array<ArrayBuffer>,
+    algorithm,
+    extractable ?? isPublic,
+    entry.usages[keyIndex],
+  )
+}
+
+/**
+ * Imports a public key from raw bytes.
+ *
+ * This function is exported (as a named export) from the main `'jose'` module entry point as well
+ * as from its subpath export `'jose/key/import'`.
+ *
+ * @example
+ *
+ * Given the raw public key bytes in `publicKeyBytes`
+ *
+ * ```js
+ * const publicKey = await jose.importRawPublic(publicKeyBytes, 'ML-DSA-44')
+ * ```
+ *
+ * @param publicKey Raw public key bytes.
+ * @param alg JOSE algorithm identifier to use with the imported key.
+ * @param options Public key import options.
+ */
+export async function importRawPublic(
+  publicKey: Uint8Array,
+  alg: ImportRawPublicAlgorithm,
+  options?: RawPublicKeyImportOptions,
+): Promise<types.CryptoKey> {
+  assertUint8Array(publicKey, 'publicKey')
+  return importRawKey(publicKey, alg, true, options)
+}
+
+/**
+ * Imports a private key from a raw seed.
+ *
+ * This function is exported (as a named export) from the main `'jose'` module entry point as well
+ * as from its subpath export `'jose/key/import'`.
+ *
+ * @example
+ *
+ * Given the raw private key seed bytes in `seed`
+ *
+ * ```js
+ * const privateKey = await jose.importRawSeed(seed, 'ML-DSA-44')
+ * ```
+ *
+ * @param seed Raw private key seed bytes.
+ * @param alg JOSE algorithm identifier to use with the imported key.
+ * @param options Private key import options.
+ */
+export async function importRawSeed(
+  seed: Uint8Array,
+  alg: ImportRawSeedAlgorithm,
+  options?: KeyImportOptions,
+): Promise<types.CryptoKey> {
+  assertUint8Array(seed, 'seed')
+  return importRawKey(seed, alg, false, options)
 }
 
 /**
