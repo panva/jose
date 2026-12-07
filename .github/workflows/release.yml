@@ -15,7 +15,7 @@ jobs:
       contents: write # Update release branches and publish GitHub Releases.
       discussions: write # Create release discussions.
       id-token: write # Authenticate npm and JSR publishing and sign attestations.
-    uses: panva/.github/.github/workflows/npm-release.yml@75ad63f5730195dd3e9ec22dbbf29101c99d8501 # v4
+    uses: panva/.github/.github/workflows/npm-release.yml@d71c8a3185bc52e7a16672506fc6d75e16e0d964 # v5
     with:
       cleanup_paths: '["dist"]'
       prepare_command: npm clean-install && npm run build-all && node tools/publish.cjs
