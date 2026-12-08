@@ -8,14 +8,37 @@
  */
 
 import { toSPKI as exportPublic, toPKCS8 as exportPrivate } from '../lib/asn1.js'
-import { invalidKeyInput, isCryptoKey, isKeyObject } from '../lib/key.js'
+import { invalidKeyInput, isCryptoKey, isKeyObject, joseKeyAlgorithms } from '../lib/key.js'
 import { encode as b64u } from '../util/base64url.js'
 
 import type * as types from '../types.d.ts'
 
 interface ExtractableKeyObject extends types.KeyObject {
+  asymmetricKeyType?: string
   export(arg: { format: 'jwk' }): types.JWK
   export(): Uint8Array
+}
+
+/** AKP KeyObject types with a unique JOSE algorithm identifier. */
+const akpKeyObjectAlgs: Record<string, string | undefined> = {
+  // @ts-expect-error
+  __proto__: null,
+  'ml-dsa-44': 'ML-DSA-44',
+  'ml-dsa-65': 'ML-DSA-65',
+  'ml-dsa-87': 'ML-DSA-87',
+}
+
+/**
+ * For HPKE keys, Web Crypto uses the KEM name in the JWK's "alg". The JOSE algorithm identifier
+ * specifies the HPKE ciphersuite and Key Management Mode. Use the Integrated Encryption identifier
+ * when only the KEM is known.
+ */
+const kem: Record<string, string> = {
+  // @ts-expect-error
+  __proto__: null,
+  'MLKEM768-X25519': 'HPKE-9',
+  'ML-KEM-768': 'HPKE-12',
+  'ML-KEM-1024': 'HPKE-13',
 }
 
 /**
@@ -67,9 +90,7 @@ export function exportPKCS8(key: types.CryptoKey | types.KeyObject): Promise<str
  * @example
  *
  * ```js
- * const { publicKey, privateKey } = await jose.generateKeyPair('ML-DSA-44', {
- *   extractable: true,
- * })
+ * const { publicKey, privateKey } = await jose.generateKeyPair('HPKE-9', { extractable: true })
  * const privateJwk = await jose.exportJWK(privateKey)
  * const publicJwk = await jose.exportJWK(publicKey)
  *
@@ -86,7 +107,15 @@ export async function exportJWK(
     if (key.type === 'secret') {
       key = key.export()
     } else {
-      return key.export({ format: 'jwk' })
+      const jwk = key.export({ format: 'jwk' })
+      if (jwk.kty === 'AKP') {
+        const alg = akpKeyObjectAlgs[key.asymmetricKeyType ?? '']
+        if (alg === undefined) {
+          throw new TypeError('Cannot determine a single JOSE algorithm for this KeyObject')
+        }
+        jwk.alg = alg
+      }
+      return jwk
     }
   }
   // RFC 7518, Section 6.4.1: k is the base64url encoding of the symmetric key octets.
@@ -108,7 +137,12 @@ export async function exportJWK(
   delete jwk.ext
   delete jwk.key_ops
   delete jwk.use
-  if (jwk.kty !== 'AKP') delete jwk.alg
+  if (jwk.kty !== 'AKP') {
+    delete jwk.alg
+  } else {
+    const alg = joseKeyAlgorithms.get(key) ?? jwk.alg
+    if (typeof alg === 'string') jwk.alg = kem[alg] ?? alg
+  }
   for (const parameter of Object.keys(jwk) as (keyof types.JWK)[]) {
     if (jwk[parameter] === undefined) delete jwk[parameter]
   }

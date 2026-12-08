@@ -9,7 +9,12 @@
 
 import { decode as decodeBase64URL } from '../util/base64url.js'
 import { fromSPKI, fromPKCS8, fromX509 } from '../lib/asn1.js'
-import { jwkToKey, validateExtractableOption, normalizeJwk } from '../lib/key.js'
+import {
+  jwkToKey,
+  validateExtractableOption,
+  normalizeJwk,
+  recordKeyAlgorithm,
+} from '../lib/key.js'
 import { algArgument, keyAlgorithm, unsupportedAlg } from '../lib/key_algorithm.js'
 import { JOSENotSupported } from '../util/errors.js'
 import { assertUint8Array, isObject } from '../lib/validate.js'
@@ -41,7 +46,17 @@ export interface KeyImportOptions {
  *
  * @ignore
  */
-export type ImportRawSeedAlgorithm = 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87' | (string & {})
+export type ImportRawSeedAlgorithm =
+  | 'ML-DSA-44'
+  | 'ML-DSA-65'
+  | 'ML-DSA-87'
+  | 'HPKE-9'
+  | 'HPKE-12'
+  | 'HPKE-13'
+  | 'HPKE-9-KE'
+  | 'HPKE-12-KE'
+  | 'HPKE-13-KE'
+  | (string & {})
 
 /**
  * Algorithms supported by {@link importRawPublic}, subject to runtime support.
@@ -103,7 +118,7 @@ async function importRawKey(
     }
   }
 
-  return crypto.subtle.importKey(
+  const key = await crypto.subtle.importKey(
     // The DOM types only declare the legacy raw key format.
     format as 'raw',
     keyData as Uint8Array<ArrayBuffer>,
@@ -111,6 +126,7 @@ async function importRawKey(
     extractable ?? isPublic,
     entry.usages[keyIndex],
   )
+  return recordKeyAlgorithm(entry, key)
 }
 
 /**
@@ -151,7 +167,7 @@ export async function importRawPublic(
  * Given the raw private key seed bytes in `seed`
  *
  * ```js
- * const privateKey = await jose.importRawSeed(seed, 'ML-DSA-44')
+ * const privateKey = await jose.importRawSeed(seed, 'HPKE-9')
  * ```
  *
  * @param seed Raw private key seed bytes.
@@ -287,7 +303,7 @@ export async function importPKCS8(
  * Given the base64url-encoded public key bytes in `pub`
  *
  * ```js
- * const jwk = { kty: 'AKP', alg: 'ML-DSA-44', pub }
+ * const jwk = { kty: 'AKP', alg: 'HPKE-9', pub }
  * const publicKey = await jose.importJWK(jwk)
  * ```
  *

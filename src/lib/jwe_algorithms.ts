@@ -1,7 +1,8 @@
-import { JOSENotSupported } from '../util/errors.js'
+import { JOSENotSupported, JWEInvalid } from '../util/errors.js'
 import { table } from './key_descriptor.js'
 import type { KeyDescriptor } from './key_descriptor.js'
 import type * as types from '../types.d.ts'
+import { hpke, type HPKESuite } from './hpke.js'
 
 export type JWECEKTransportMode =
   'key-wrapping' | 'key-encryption' | 'key-agreement-with-key-wrapping'
@@ -11,16 +12,26 @@ export type JWEConventionalMode = JWECEKTransportMode | 'direct-encryption' | 'd
 /** Key Management Modes from draft-ietf-jose-hpke-encrypt-22, Section 3. */
 export type JWEKeyManagementMode = JWEConventionalMode | 'integrated-encryption'
 
-/** Everything the implementation needs to know about one conventional JWE "alg". */
-export interface JWEConventionalAlgorithm extends KeyDescriptor {
-  mode: JWEConventionalMode
-  subtle: KeyDescriptor['subtle'] & {
-    name: 'RSA-OAEP' | 'ECDH' | 'AES-KW' | 'AES-GCM' | 'PBKDF2'
-  }
+interface JWEAlgorithmDescriptor extends KeyDescriptor {
+  /** Whether this algorithm protects a transported CEK against quantum attacks. */
+  quantumResistant?: boolean
 }
 
-/** A JWE algorithm that directly encrypts plaintext without a separate content-encryption step. */
-export interface JWEIntegratedEncryptionAlgorithm extends KeyDescriptor {
+/** Everything the implementation needs to know about one standard JWE "alg". */
+interface JWEStandardAlgorithm extends JWEAlgorithmDescriptor {
+  mode: JWEConventionalMode
+  implementation: 'RSA-OAEP' | 'ECDH' | 'AES-KW' | 'AES-GCM' | 'PBKDF2'
+}
+
+/** An HPKE algorithm using Key Encryption as its Key Management Mode to encrypt the CEK. */
+export interface JWEHPKEKeyEncryptionAlgorithm extends JWEAlgorithmDescriptor {
+  mode: 'key-encryption'
+  implementation: 'HPKE'
+  suite: HPKESuite
+}
+
+/** An algorithm using Integrated Encryption as its Key Management Mode to encrypt the JWE plaintext. */
+export interface JWEIntegratedEncryptionAlgorithm extends JWEAlgorithmDescriptor {
   mode: 'integrated-encryption'
   encrypt: (
     key: types.CryptoKey | Uint8Array,
@@ -29,27 +40,28 @@ export interface JWEIntegratedEncryptionAlgorithm extends KeyDescriptor {
     protectedHeader: types.JWEHeaderParameters | undefined,
     joseHeader: types.JWEHeaderParameters,
     providedParameters?: types.JWEKeyManagementHeaderParameters,
-  ) => Promise<[encryptedKey: Uint8Array | undefined, ciphertext: Uint8Array]>
+  ) => Promise<[jweEncryptedKey: Uint8Array | undefined, jweCiphertext: Uint8Array]>
   /**
-   * Integrated algorithms own authentication and MUST normalize authentication and key-decryption
-   * failures to `JWEDecryptionFailed`.
+   * Integrated Encryption algorithms normalize authentication and key-decryption failures to
+   * `JWEDecryptionFailed`.
    */
   decrypt: (
     key: types.CryptoKey | Uint8Array,
-    encryptedKey: Uint8Array | undefined,
-    ciphertext: Uint8Array,
+    jweEncryptedKey: Uint8Array | undefined,
+    jweCiphertext: Uint8Array,
     aad: Uint8Array,
     protectedHeader: types.JWEHeaderParameters | undefined,
     joseHeader: types.JWEHeaderParameters,
   ) => Promise<Uint8Array>
 }
 
+export type JWEConventionalAlgorithm = JWEStandardAlgorithm | JWEHPKEKeyEncryptionAlgorithm
 export type JWEAlgorithm = JWEConventionalAlgorithm | JWEIntegratedEncryptionAlgorithm
 export type JWECEKTransportAlgorithm = JWEConventionalAlgorithm & {
   mode: JWECEKTransportMode
 }
 
-type AlgEntry = Omit<JWEConventionalAlgorithm, 'alg'>
+type AlgEntry = Omit<JWEStandardAlgorithm, 'alg'>
 type EncEntry = Omit<JWEEncryption, 'alg'>
 
 const wrap: [KeyUsage[], KeyUsage[]] = [
@@ -65,6 +77,7 @@ function rsaes(bits: number): AlgEntry {
   return {
     kty: ['RSA'],
     mode: 'key-encryption',
+    implementation: 'RSA-OAEP',
     subtle: { name: 'RSA-OAEP', hash: `SHA-${bits}` },
     usages: wrap,
     ops: ['wrapKey', 'unwrapKey'],
@@ -77,6 +90,7 @@ function ecdh(mode: 'direct-key-agreement' | 'key-agreement-with-key-wrapping'):
     kty: ['EC', 'OKP'],
     rawKeyFormats: ['raw'],
     mode,
+    implementation: 'ECDH',
     subtle: { name: 'ECDH' },
     resolve: ({ kty, crv, asymmetricKeyType }) => {
       if (crv === 'X25519' || asymmetricKeyType === 'x25519') {
@@ -95,11 +109,13 @@ function ecdh(mode: 'direct-key-agreement' | 'key-agreement-with-key-wrapping'):
 
 // RFC 7518, Sections 4.4 and 4.7: AES Key Wrap and AES GCM Key Encryption.
 function aeskw(bits: number, gcm = false): AlgEntry {
+  const name = gcm ? 'AES-GCM' : 'AES-KW'
   return {
     kty: ['oct'],
     mode: 'key-wrapping',
+    implementation: name,
     secret: true,
-    subtle: { name: gcm ? 'AES-GCM' : 'AES-KW', length: bits },
+    subtle: { name, length: bits },
     usages: none,
     ops: gcm ? ['encrypt', 'decrypt'] : ['wrapKey', 'unwrapKey'],
   }
@@ -110,6 +126,7 @@ function pbes2(): AlgEntry {
   return {
     kty: ['oct'],
     mode: 'key-wrapping',
+    implementation: 'PBKDF2',
     secret: true,
     subtle: { name: 'PBKDF2' },
     usages: none,
@@ -117,10 +134,11 @@ function pbes2(): AlgEntry {
   }
 }
 
-export const JWE: Record<string, JWEAlgorithm> = table<JWEConventionalAlgorithm>({
+export const JWE: Record<string, JWEAlgorithm> = table<JWEStandardAlgorithm>({
   dir: {
     kty: ['oct'],
     mode: 'direct-encryption',
+    implementation: 'AES-GCM',
     secret: true,
     subtle: { name: 'AES-GCM' },
     usages: none,
@@ -144,6 +162,18 @@ export const JWE: Record<string, JWEAlgorithm> = table<JWEConventionalAlgorithm>
   'PBES2-HS384+A192KW': pbes2(),
   'PBES2-HS512+A256KW': pbes2(),
 })
+
+// Both Key Management Modes share these ciphersuites per
+// draft-ietf-jose-hpke-pq-pqt-02, Sections 3.1–3.4.
+for (const [alg, name, suite] of [
+  ['HPKE-9', 'MLKEM768-X25519', [0x647a, 0x0011, 0x0002, 1120]],
+  ['HPKE-12', 'ML-KEM-768', [0x0041, 0x0011, 0x0002, 1088]],
+  ['HPKE-13', 'ML-KEM-1024', [0x0042, 0x0011, 0x0002, 1568]],
+] as const) {
+  const [integratedEncryption, keyEncryption] = hpke(alg, name, suite)
+  JWE[integratedEncryption.alg] = integratedEncryption
+  JWE[keyEncryption.alg] = keyEncryption
+}
 
 /**
  * Content encryption algorithms. These describe a key too: with "alg" of "dir" the Content
@@ -198,6 +228,21 @@ export function isJWECEKTransport(algorithm: JWEAlgorithm): algorithm is JWECEKT
     algorithm.mode === 'key-encryption' ||
     algorithm.mode === 'key-agreement-with-key-wrapping'
   )
+}
+
+// All recipients of a post-quantum HPKE Key Encryption JWE must use a quantum-resistant
+// Key Management algorithm per draft-ietf-jose-hpke-pq-pqt-02, Sections 5 and 5.1.
+export function checkPostQuantumRecipients(
+  algorithms: readonly (JWEAlgorithm | undefined)[],
+): void {
+  if (
+    algorithms.some((entry) => entry?.quantumResistant) &&
+    algorithms.some((entry) => !(entry?.quantumResistant || entry?.secret))
+  ) {
+    throw new JWEInvalid(
+      'Post-quantum HPKE Key Encryption requires quantum-resistant Key Management algorithms for all recipients',
+    )
+  }
 }
 
 export function jweEncryption(enc: unknown): JWEEncryption {
