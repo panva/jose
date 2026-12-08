@@ -153,7 +153,8 @@ export async function verifySignature(
 
   let resolvedKey = false
   if (typeof key === 'function') {
-    key = await key(protectedHeader, jws)
+    // Keep resolver-owned data separate from verification and its result.
+    key = await key(structuredClone(protectedHeader), structuredClone(jws))
     resolvedKey = true
   }
 

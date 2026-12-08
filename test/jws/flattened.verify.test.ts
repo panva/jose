@@ -143,6 +143,32 @@ test('JWS format validation', async () => {
   }
 })
 
+test('Flattened JWS gives the key resolver independent header and payload data', async () => {
+  const protectedHeader = { alg: 'HS256', b64: false, crit: ['b64'] }
+  const unprotectedHeader = { extension: { value: 'example' } }
+  const jws = await new FlattenedSign(context.plaintext)
+    .setProtectedHeader(protectedHeader)
+    .setUnprotectedHeader(unprotectedHeader)
+    .sign(context.secret)
+
+  let resolverCrit: unknown
+  let resolverExtension: unknown
+  let resolverPayload: unknown
+  const result = await flattenedVerify({ ...jws, payload: context.plaintext }, (header, token) => {
+    resolverCrit = header.crit
+    resolverExtension = token.header?.extension
+    resolverPayload = token.payload
+    return context.secret
+  })
+
+  assert.deepEqual(result.protectedHeader, protectedHeader)
+  assert.deepEqual(result.unprotectedHeader, unprotectedHeader)
+  assert.deepEqual(result.payload, context.plaintext)
+  assert.notEqual(result.protectedHeader?.crit, resolverCrit)
+  assert.notEqual(result.unprotectedHeader?.extension, resolverExtension)
+  assert.notEqual(result.payload, resolverPayload)
+})
+
 test('Flattened JWS members are read once', async () => {
   const fullJws = await new FlattenedSign(context.plaintext)
     .setProtectedHeader({ alg: 'HS256' })

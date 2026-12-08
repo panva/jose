@@ -286,7 +286,8 @@ export async function decryptJWE(
 
   let resolvedKey = false
   if (typeof key === 'function') {
-    key = await key(protectedHeader, jwe)
+    // Keep resolver-owned data separate from decryption and its result.
+    key = await key(structuredClone(protectedHeader), structuredClone(jwe))
     resolvedKey = true
   }
   const algEntry = selected ?? jweAlgorithm(alg)

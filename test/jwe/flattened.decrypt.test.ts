@@ -26,6 +26,34 @@ before(async () => {
   context.secret = new Uint8Array(16)
 })
 
+test('Flattened JWE gives the key resolver independent header data', async () => {
+  const protectedHeader = { alg: 'dir', enc: 'A128GCM', extension: { value: 'protected' } }
+  const sharedUnprotectedHeader = { shared: { value: 'unprotected' } }
+  const unprotectedHeader = { recipient: { value: 'unprotected' } }
+  const jwe = await new FlattenedEncrypt(context.plaintext)
+    .setProtectedHeader(protectedHeader)
+    .setSharedUnprotectedHeader(sharedUnprotectedHeader)
+    .setUnprotectedHeader(unprotectedHeader)
+    .encrypt(context.secret)
+
+  let resolverExtension: unknown
+  let resolverShared: unknown
+  let resolverRecipient: unknown
+  const result = await flattenedDecrypt(jwe, (header, token) => {
+    resolverExtension = header?.extension
+    resolverShared = token.unprotected?.shared
+    resolverRecipient = token.header?.recipient
+    return context.secret
+  })
+
+  assert.deepEqual(result.protectedHeader, protectedHeader)
+  assert.deepEqual(result.sharedUnprotectedHeader, sharedUnprotectedHeader)
+  assert.deepEqual(result.unprotectedHeader, unprotectedHeader)
+  assert.notEqual(result.protectedHeader?.extension, resolverExtension)
+  assert.notEqual(result.sharedUnprotectedHeader?.shared, resolverShared)
+  assert.notEqual(result.unprotectedHeader?.recipient, resolverRecipient)
+})
+
 test('JWE format validation', async () => {
   const fullJwe = await new FlattenedEncrypt(context.plaintext)
     .setProtectedHeader({ bar: 'baz' })
