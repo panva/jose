@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.3.1](https://github.com/panva/jose/compare/v6.3.0...v6.3.1) (2026-12-08)
+
+### Fixes
+
+* isolate jws and jwe key resolver inputs ([9d25161](https://github.com/panva/jose/commit/9d25161d94bd03a56e405cacc61980b93066f3e0))
+
 ## [6.3.0](https://github.com/panva/jose/compare/v6.2.19...v6.3.0) (2026-12-05)
 
 ### Features
