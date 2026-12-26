@@ -67,7 +67,8 @@ function rsaes(bits: number): AlgEntry {
     mode: 'key-encryption',
     subtle: { name: 'RSA-OAEP', hash: `SHA-${bits}` },
     usages: wrap,
-    ops: ['wrapKey', 'unwrapKey'],
+    // RSA-OAEP encrypts/decrypts CEK bytes rather than wrapping/unwrapping a CryptoKey.
+    ops: ['encrypt', 'decrypt'],
   }
 }
 
