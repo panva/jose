@@ -357,6 +357,61 @@ test('JWE JWK key_ops follow each key management operation', async () => {
   )
 })
 
+for (const alg of ['RSA-OAEP', 'RSA-OAEP-256', 'RSA-OAEP-384', 'RSA-OAEP-512']) {
+  test(`${alg} public JWK key_ops require encrypt`, async () => {
+    const { privateKey, publicKey } = await generateKeyPair(alg, { extractable: true })
+    const publicJwk = await exportJWK(publicKey)
+    const encrypt = (key_ops?: string[]) =>
+      new CompactEncrypt(payload)
+        .setProtectedHeader({ alg, enc: 'A128GCM' })
+        .encrypt(key_ops === undefined ? publicJwk : { ...publicJwk, key_ops })
+
+    for (const key_ops of [undefined, ['encrypt'], ['encrypt', 'wrapKey']]) {
+      const { plaintext } = await compactDecrypt(await encrypt(key_ops), privateKey)
+      assert.deepStrictEqual(plaintext, payload, `key_ops: ${JSON.stringify(key_ops)}`)
+    }
+
+    for (const key_ops of [[], ['decrypt'], ['wrapKey']]) {
+      await assert.rejects(
+        encrypt(key_ops),
+        {
+          name: 'TypeError',
+          message:
+            'Invalid key for this operation, its "key_ops" must include "encrypt" when present',
+        },
+        `key_ops: ${JSON.stringify(key_ops)}`,
+      )
+    }
+  })
+
+  test(`${alg} private JWK key_ops require decrypt`, async () => {
+    const { privateKey, publicKey } = await generateKeyPair(alg, { extractable: true })
+    const privateJwk = await exportJWK(privateKey)
+    const jwe = await new CompactEncrypt(payload)
+      .setProtectedHeader({ alg, enc: 'A128GCM' })
+      .encrypt(publicKey)
+    const decrypt = (key_ops?: string[]) =>
+      compactDecrypt(jwe, key_ops === undefined ? privateJwk : { ...privateJwk, key_ops })
+
+    for (const key_ops of [undefined, ['decrypt'], ['decrypt', 'unwrapKey']]) {
+      const { plaintext } = await decrypt(key_ops)
+      assert.deepStrictEqual(plaintext, payload, `key_ops: ${JSON.stringify(key_ops)}`)
+    }
+
+    for (const key_ops of [[], ['encrypt'], ['unwrapKey']]) {
+      await assert.rejects(
+        decrypt(key_ops),
+        {
+          name: 'TypeError',
+          message:
+            'Invalid key for this operation, its "key_ops" must include "decrypt" when present',
+        },
+        `key_ops: ${JSON.stringify(key_ops)}`,
+      )
+    }
+  })
+}
+
 for (const fallback of [false, true]) {
   test(`KeyObject signing and verification ${fallback ? 'JWK fallback' : 'direct conversion'}`, async () => {
     const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })

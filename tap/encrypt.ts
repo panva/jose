@@ -44,11 +44,8 @@ function jwkWithProps(jwk: jose.JWK, alg: string, enc: string) {
       jwk.key_ops = ['encrypt', 'decrypt']
     }
   } else if (jwk.kty === 'RSA') {
-    if (jwk.d) {
-      jwk.key_ops = ['unwrapKey', 'decrypt']
-    } else {
-      jwk.key_ops = ['wrapKey', 'encrypt']
-    }
+    // Supplying wrapKey/unwrapKey too masked inconsistent RSA-OAEP JWK validation.
+    jwk.key_ops = jwk.d ? ['decrypt'] : ['encrypt']
   } else if (jwk.kty === 'EC') {
     if (jwk.d) {
       jwk.key_ops = ['deriveBits']
