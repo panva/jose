@@ -171,26 +171,26 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.11",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "@types/qunit": "^2.19.14",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "esbuild": "^0.28.2",
-    "fast-check": "^4.11.0",
+    "fast-check": "^4.11.1",
     "hpke": "^1.1.10",
     "npm-run-all2": "^9.1.0",
     "patch-package": "^8.0.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-jsdoc": "^1.8.1",
     "publint": "0.3.21",
     "qunit": "^3.0.0",
-    "tar": "^8.1.5",
+    "tar": "^8.1.12",
     "timekeeper": "^2.3.1",
     "ts-blank-space": "^0.10.1",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typedoc-plugin-mdn-links": "^5.1.1",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "undici": "^8.14.0"
+    "undici": "^8.14.1"
   }
 }
