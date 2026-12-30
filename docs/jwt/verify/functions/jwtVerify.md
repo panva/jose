@@ -81,7 +81,6 @@ Usage with an ML-DSA public JWK
 const alg = 'ML-DSA-44'
 const { privateKey, publicKey: generatedKey } = await jose.generateKeyPair(alg)
 const jwk = await jose.exportJWK(generatedKey)
-const publicKey = await jose.importJWK(jwk, alg)
 
 const jwt = await new jose.SignJWT({ 'urn:example:claim': true })
   .setProtectedHeader({ alg })
@@ -90,7 +89,8 @@ const jwt = await new jose.SignJWT({ 'urn:example:claim': true })
   .setAudience('urn:example:audience')
   .sign(privateKey)
 
-const { payload, protectedHeader } = await jose.jwtVerify(jwt, publicKey, {
+const { payload, protectedHeader } = await jose.jwtVerify(jwt, jwk, {
+  algorithms: [alg],
   issuer: 'urn:example:issuer',
   audience: 'urn:example:audience',
 })

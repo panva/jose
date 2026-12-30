@@ -24,7 +24,7 @@ Cryptographic key import functions
 
 | Function | Description |
 | ------ | ------ |
-| [importJWK](functions/importJWK.md) | Imports a JWK as a [CryptoKey](https://developer.mozilla.org/docs/Web/API/CryptoKey) or [Uint8Array](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array). Asymmetric imports require either the "alg" argument or JWK "alg" parameter. For AKP keys, the JWK "alg" parameter is required and must match the argument when provided. |
+| [importJWK](functions/importJWK.md) | Imports JWK key material as a [CryptoKey](https://developer.mozilla.org/docs/Web/API/CryptoKey) or [Uint8Array](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) using the selected algorithm. |
 | [importPKCS8](functions/importPKCS8.md) | Imports a PEM-encoded PKCS #8 string as a [CryptoKey](https://developer.mozilla.org/docs/Web/API/CryptoKey). |
 | [importRawPublic](functions/importRawPublic.md) | Imports a public key from raw bytes. |
 | [importRawSeed](functions/importRawSeed.md) | Imports a private key from a raw seed. |

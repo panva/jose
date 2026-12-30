@@ -11,6 +11,6 @@ Cryptographic key export functions
 
 | Function | Description |
 | ------ | ------ |
-| [exportJWK](functions/exportJWK.md) | Exports a key to JWK. CryptoKey inputs must be extractable. |
+| [exportJWK](functions/exportJWK.md) | Exports key material to JWK. CryptoKey inputs must be extractable. |
 | [exportPKCS8](functions/exportPKCS8.md) | Exports a private key to PEM-encoded PKCS #8. CryptoKey inputs must be extractable. |
 | [exportSPKI](functions/exportSPKI.md) | Exports a public key to PEM-encoded SPKI. CryptoKey inputs must be extractable. |

@@ -59,7 +59,15 @@ export function exportPKCS8(key: types.CryptoKey | types.KeyObject): Promise<str
 }
 
 /**
- * Exports a key to JWK. CryptoKey inputs must be extractable.
+ * Exports key material to JWK. CryptoKey inputs must be extractable.
+ *
+ * This is not a lossless serialization of an original JWK and its metadata. The exported JWK omits
+ * `ext`, `key_ops`, and `use`. It also omits `alg`, except for AKP keys, where it is required by
+ * the key type definition. Symmetric JWKs contain only `kty: "oct"` and the base64url-encoded key
+ * value `k`.
+ *
+ * Applications must manage any policy metadata they need to persist. For locally generated
+ * material, add metadata according to the application's intended policy.
  *
  * This function is exported (as a named export) from the main `'jose'` module entry point as well
  * as from its subpath export `'jose/key/export'`.

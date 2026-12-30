@@ -51,6 +51,10 @@ The `jose` module supports encrypted JSON Web Tokens and provides functionality 
 
 The `jose` module supports importing, exporting, and generating keys and secrets in various formats, including PEM formats like SPKI, X.509 certificate, and PKCS #8, as well as JSON Web Key (JWK).
 
+JWKs can be supplied directly to signing, verification, encryption, and decryption operations to check their `alg`, `use`, and `key_ops` against the operation. See the direct JWK [signing](jwt/sign/classes/SignJWT.md#examples) and [verification](jwt/verify/functions/jwtVerify.md#examples) examples, and the [JWK import](key/import/functions/importJWK.md) and [export](key/export/functions/exportJWK.md) documentation for details on key material and metadata.
+
+Reusing the same asymmetric JWK object lets `jose` reuse its imported key. Direct asymmetric JWK inputs are frozen, including their `key_ops` array when present. Metadata validation still occurs on each use.
+
 - Key Import Functions
   - [JWK Import](key/import/functions/importJWK.md)
   - [Public Key Import (SPKI)](key/import/functions/importSPKI.md)

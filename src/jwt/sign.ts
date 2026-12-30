@@ -69,7 +69,6 @@ const SignJWT_base: new (payload?: types.JWTPayload) => types.ProduceJWT = JWTCl
  * const alg = 'ML-DSA-44'
  * const { privateKey: generatedKey } = await jose.generateKeyPair(alg, { extractable: true })
  * const jwk = await jose.exportJWK(generatedKey)
- * const privateKey = await jose.importJWK(jwk, alg)
  *
  * const jwt = await new jose.SignJWT({ 'urn:example:claim': true })
  *   .setProtectedHeader({ alg })
@@ -77,7 +76,7 @@ const SignJWT_base: new (payload?: types.JWTPayload) => types.ProduceJWT = JWTCl
  *   .setIssuer('urn:example:issuer')
  *   .setAudience('urn:example:audience')
  *   .setExpirationTime('2h')
- *   .sign(privateKey)
+ *   .sign(jwk)
  *
  * console.log(jwt)
  * ```
