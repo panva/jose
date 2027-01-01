@@ -626,6 +626,23 @@ test('can have headers configured', async () => {
   await JWKS().catch(() => {})
 })
 
+test('customFetch header changes are isolated to each reload', async () => {
+  const url = new URL('https://as.example.com/jwks')
+  const JWKS = createRemoteJWKSet(url, {
+    headers: { 'x-custom': 'foo' },
+    [customFetch]: async (_, { headers }) => {
+      assert.equal(headers.get('x-custom'), 'foo')
+      assert.equal(headers.has('x-request-id'), false)
+      headers.delete('x-custom')
+      headers.set('x-request-id', '123')
+      return Response.json({ keys: [] })
+    },
+  })
+
+  await JWKS.reload()
+  await JWKS.reload()
+})
+
 test('handles ENOTFOUND', async () => {
   agent.enableNetConnect()
   const url = new URL('https://op.example.com/jwks')

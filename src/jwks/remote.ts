@@ -189,7 +189,7 @@ async function fetchJwks(
     method: 'GET',
     signal,
     redirect: 'manual',
-    headers,
+    headers: new Headers(headers),
   }).catch((err) => {
     if (err.name === 'TimeoutError') {
       throw new JWKSTimeout(undefined, { cause: err })
