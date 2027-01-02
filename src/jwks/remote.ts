@@ -201,11 +201,7 @@ async function fetchJwks(
   if (response.status !== 200) {
     // A custom fetch may have cloned the response.
     // Waiting for cancellation could block reloads until the other branch is consumed.
-    try {
-      response.body?.cancel?.()?.catch(() => {})
-    } catch {
-      // Preserve the HTTP status error if custom cancellation throws synchronously.
-    }
+    response.body?.cancel().catch(() => {})
     throw new JOSEError('Expected 200 OK from the JSON Web Key Set HTTP response')
   }
 

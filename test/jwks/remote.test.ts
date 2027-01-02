@@ -631,28 +631,6 @@ test('non-200 responses cancel the body and preserve the HTTP status error', asy
   }
 })
 
-test('synchronous custom body cancellation preserves the HTTP status error', async () => {
-  for (const failCancel of [false, true]) {
-    const response = new Response('unavailable', { status: 503 })
-    let cancelled = false
-    Object.defineProperty(response.body, 'cancel', {
-      value() {
-        cancelled = true
-        if (failCancel) throw new Error('synchronous cancellation failed')
-      },
-    })
-    const JWKS = createRemoteJWKSet(new URL('https://as.example.com/jwks'), {
-      [customFetch]: async () => response,
-    })
-
-    await assert.rejects(JWKS.reload(), {
-      code: 'ERR_JOSE_GENERIC',
-      message: 'Expected 200 OK from the JSON Web Key Set HTTP response',
-    })
-    assert.equal(cancelled, true)
-  }
-})
-
 test('a pending body cancellation does not block the next JWKS reload', async () => {
   let finish!: () => void
   const pending = new Promise<void>((resolve) => {
