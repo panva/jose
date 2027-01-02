@@ -610,6 +610,51 @@ test('throws on invalid JWKSet', async () => {
   )
 })
 
+test('non-200 responses cancel the body and preserve the HTTP status error', async () => {
+  for (const failCancel of [false, true]) {
+    let cancelled = false
+    const body = new ReadableStream({
+      cancel() {
+        cancelled = true
+        if (failCancel) throw new Error('cancellation failed')
+      },
+    })
+    const JWKS = createRemoteJWKSet(new URL('https://as.example.com/jwks'), {
+      [customFetch]: async () => new Response(body, { status: 503 }),
+    })
+
+    await assert.rejects(JWKS.reload(), {
+      code: 'ERR_JOSE_GENERIC',
+      message: 'Expected 200 OK from the JSON Web Key Set HTTP response',
+    })
+    assert.equal(cancelled, true)
+  }
+})
+
+test('a pending body cancellation does not block the next JWKS reload', async () => {
+  let finish!: () => void
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  const body = new ReadableStream({ cancel: () => pending })
+  let calls = 0
+  const JWKS = createRemoteJWKSet(new URL('https://as.example.com/jwks'), {
+    [customFetch]: async () =>
+      ++calls === 1 ? new Response(body, { status: 503 }) : Response.json({ keys: [] }),
+  })
+
+  const failed = assert.rejects(JWKS.reload(), { code: 'ERR_JOSE_GENERIC' })
+  try {
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    assert.equal(JWKS.reloading, false)
+    await JWKS.reload()
+    assert.deepEqual(JWKS.jwks(), { keys: [] })
+  } finally {
+    finish()
+    await failed
+  }
+})
+
 test('can have headers configured', async () => {
   agent
     .get('https://as.example.com')
