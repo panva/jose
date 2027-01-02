@@ -25,7 +25,7 @@ as from its subpath export `'jose/jwk/thumbprint'`.
 ## Example
 
 ```js
-const { publicKey } = await jose.generateKeyPair('ML-DSA-44')
+const { publicKey } = await jose.generateKeyPair('HPKE-9')
 const jwk = await jose.exportJWK(publicKey)
 const thumbprint = await jose.calculateJwkThumbprint(jwk)
 

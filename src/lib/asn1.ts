@@ -1,5 +1,11 @@
 import type * as types from '../types.d.ts'
-import { invalidKeyInput, isCryptoKey, isKeyObject, validateExtractableOption } from './key.js'
+import {
+  invalidKeyInput,
+  isCryptoKey,
+  isKeyObject,
+  recordKeyAlgorithm,
+  validateExtractableOption,
+} from './key.js'
 import { encodeBase64, decodeBase64 } from './buffer_utils.js'
 import { JOSENotSupported } from '../util/errors.js'
 import { keyAlgorithm, unsupportedAlg, algArgument } from './key_algorithm.js'
@@ -211,13 +217,14 @@ const genericImport = async (
     algorithm = entry.subtle
   }
 
-  return crypto.subtle.importKey(
+  const key = await crypto.subtle.importKey(
     keyFormat,
     keyData as Uint8Array<ArrayBuffer>,
     algorithm,
     extractable ?? isPublic,
     entry.usages[isPublic ? 0 : 1],
   )
+  return recordKeyAlgorithm(entry, key)
 }
 
 type PEMImportFunction = (

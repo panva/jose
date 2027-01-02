@@ -28,15 +28,15 @@ as from its subpath export `'jose/jwe/flattened/decrypt'`.
 ### Example
 
 ```js
-const jwe = {
-  ciphertext: '9EzjFISUyoG-ifC2mSihfP0DPC80yeyrxhTzKt1C_VJBkxeBG0MI4Te61Pk45RAGubUvBpU9jm4',
-  iv: '8Fy7A_IuoX5VXG9s',
-  tag: 'W76IYV6arGRuDSaSyWrQNg',
-  encrypted_key:
-    'Z6eD4UK_yFb5ZoKvKkGAdqywEG_m0e4IYo0x8Vf30LAMJcsc-_zSgIeiF82teZyYi2YYduHKoqImk7MRnoPZOlEs0Q5BNK1OgBmSOhCE8DFyqh9Zh48TCTP6lmBQ52naqoUJFMtHzu-0LwZH26hxos0GP3Dt19O379MJB837TdKKa87skq0zHaVLAquRHOBF77GI54Bc7O49d8aOrSu1VEFGMThlW2caspPRiTSePDMDPq7_WGk50izRhB3Asl9wmP9wEeaTrkJKRnQj5ips1SAZ1hDBsqEQKKukxP1HtdcopHV5_qgwU8Hjm5EwSLMluMQuiE6hwlkXGOujZLVizA',
-  aad: 'VGhlIEZlbGxvd3NoaXAgb2YgdGhlIFJpbmc',
-  protected: 'eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIn0',
-}
+const alg = 'HPKE-9'
+const { publicKey, privateKey } = await jose.generateKeyPair(alg)
+const encoder = new TextEncoder()
+const jwe = await new jose.FlattenedEncrypt(
+  encoder.encode('It’s a dangerous business, Frodo, going out your door.'),
+)
+  .setProtectedHeader({ alg })
+  .setAdditionalAuthenticatedData(encoder.encode('The Fellowship of the Ring'))
+  .encrypt(publicKey)
 
 const { plaintext, protectedHeader, additionalAuthenticatedData } =
   await jose.flattenedDecrypt(jwe, privateKey)

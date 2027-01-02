@@ -31,7 +31,7 @@ as from its subpath export `'jose/key/generate/keypair'`.
 ## Example
 
 ```js
-const { publicKey, privateKey } = await jose.generateKeyPair('ML-DSA-44')
+const { publicKey, privateKey } = await jose.generateKeyPair('HPKE-9')
 console.log(publicKey)
 console.log(privateKey)
 ```

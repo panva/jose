@@ -21,6 +21,7 @@ import { JOSENotSupported, JWEInvalid } from '../util/errors.js'
 import { decodeBase64url, assertUint8Array, isObject } from './validate.js'
 import { digest, concat, encode, uint32be } from './buffer_utils.js'
 import { checkCekLength, generateCek, encrypt, decrypt } from './content_encryption.js'
+import { decryptEncryptedKey, encryptCEK } from './hpke.js'
 
 type SubtleCryptoWithGetPublicKey = SubtleCrypto & {
   getPublicKey?(key: types.CryptoKey, keyUsages: KeyUsage[]): Promise<types.CryptoKey>
@@ -276,7 +277,7 @@ export async function decryptKeyManagement(
   if (direct) assertNoEncryptedKey(encryptedKey)
   else assertEncryptedKey(encryptedKey)
 
-  switch (entry.subtle.name) {
+  switch (entry.implementation) {
     case 'ECDH': {
       // RFC 7518, Section 4.6.1.1: epk is a JWK containing only public key parameters.
       const { epk } = joseHeader
@@ -317,6 +318,8 @@ export async function decryptKeyManagement(
         await crypto.subtle.decrypt('RSA-OAEP', key, encryptedKey as Uint8Array<ArrayBuffer>),
       )
     }
+    case 'HPKE':
+      return decryptEncryptedKey(entry, key, encryptedKey!, enc.alg, joseHeader)
     case 'PBKDF2': {
       if (typeof joseHeader.p2c !== 'number')
         throw new JWEInvalid(`JOSE Header "p2c" (PBES2 Count) missing or invalid`)
@@ -382,7 +385,7 @@ export async function encryptKeyManagement(
   if (cek) checkCekLength(cek, enc.cekBits)
   let encryptedKey: Uint8Array | undefined
   let parameters: JWEHeaderParameters | undefined
-  switch (entry.subtle.name) {
+  switch (entry.implementation) {
     case 'ECDH': {
       assertEcdhKey(key)
       const { apu: providedApu, apv: providedApv } = providedParameters
@@ -443,6 +446,10 @@ export async function encryptKeyManagement(
       encryptedKey = new Uint8Array(
         await crypto.subtle.encrypt('RSA-OAEP', key, cek as Uint8Array<ArrayBuffer>),
       )
+      break
+    }
+    case 'HPKE': {
+      ;[encryptedKey, parameters] = await encryptCEK(entry, key, cek!, enc.alg, joseHeader)
       break
     }
     case 'PBKDF2': {

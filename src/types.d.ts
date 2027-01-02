@@ -51,6 +51,12 @@ export type JWEKeyManagementAlgorithm =
   | 'PBES2-HS256+A128KW'
   | 'PBES2-HS384+A192KW'
   | 'PBES2-HS512+A256KW'
+  | 'HPKE-9'
+  | 'HPKE-12'
+  | 'HPKE-13'
+  | 'HPKE-9-KE'
+  | 'HPKE-12-KE'
+  | 'HPKE-13-KE'
   | (string & {})
 
 /**
@@ -569,6 +575,14 @@ export interface JWEHeaderParameters extends JoseHeaderParameters {
   enc?: JWEContentEncryptionAlgorithm
 
   /**
+   * "ek" Header Parameter carrying the base64url-encoded HPKE encapsulated secret in Key
+   * Encryption.
+   *
+   * @see {@link https://www.ietf.org/archive/id/draft-ietf-jose-hpke-encrypt-22.html#section-4.1 draft-ietf-jose-hpke-encrypt-22, Section 4.1}
+   */
+  ek?: string
+
+  /**
    * "crit" (Critical) Header Parameter: names of extensions that must be understood and processed;
    * must be integrity protected (RFC 7516, Section 4.1.13).
    */
@@ -861,7 +875,7 @@ export interface JWTHeaderParameters extends CompactJWSHeaderParameters {
 /** Recognized JWE Compact Serialization Header Parameters; additional members may also be present. */
 export interface CompactJWEHeaderParameters extends JWEHeaderParameters {
   alg: JWEKeyManagementAlgorithm
-  enc: JWEContentEncryptionAlgorithm
+  enc?: JWEContentEncryptionAlgorithm
 }
 
 /** JSON Web Key Set. */

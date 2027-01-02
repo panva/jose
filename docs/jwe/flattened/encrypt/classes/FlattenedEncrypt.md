@@ -12,11 +12,15 @@ from its subpath export `'jose/jwe/flattened/encrypt'`.
 ## Example
 
 ```js
+const alg = 'HPKE-9'
+const { publicKey } = await jose.generateKeyPair(alg)
+const encoder = new TextEncoder()
+
 const jwe = await new jose.FlattenedEncrypt(
-  new TextEncoder().encode('It’s a dangerous business, Frodo, going out your door.'),
+  encoder.encode('It’s a dangerous business, Frodo, going out your door.'),
 )
-  .setProtectedHeader({ alg: 'RSA-OAEP-256', enc: 'A256GCM' })
-  .setAdditionalAuthenticatedData(new TextEncoder().encode('The Fellowship of the Ring'))
+  .setProtectedHeader({ alg })
+  .setAdditionalAuthenticatedData(encoder.encode('The Fellowship of the Ring'))
   .encrypt(publicKey)
 
 console.log(jwe)

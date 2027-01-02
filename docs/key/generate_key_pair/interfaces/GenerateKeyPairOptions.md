@@ -27,7 +27,7 @@ extractable.
 #### Example
 
 ```js
-const { privateKey } = await jose.generateKeyPair('ML-DSA-44', {
+const { privateKey } = await jose.generateKeyPair('HPKE-9', {
   extractable: true,
 })
 console.log(await jose.exportJWK(privateKey))

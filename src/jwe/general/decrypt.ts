@@ -17,7 +17,7 @@ import {
 import type { SharedJWE } from '../../lib/jwe_decrypt.js'
 import { JWEDecryptionFailed, JWEInvalid } from '../../util/errors.js'
 import { isObject } from '../../lib/validate.js'
-import { JWE, isJWECEKTransport } from '../../lib/jwe_algorithms.js'
+import { checkPostQuantumRecipients, JWE, isJWECEKTransport } from '../../lib/jwe_algorithms.js'
 import type * as types from '../../types.d.ts'
 
 /**
@@ -48,27 +48,29 @@ export interface GeneralDecryptGetKey<
  * @example
  *
  * ```js
- * const jwe = {
- *   ciphertext: '9EzjFISUyoG-ifC2mSihfP0DPC80yeyrxhTzKt1C_VJBkxeBG0MI4Te61Pk45RAGubUvBpU9jm4',
- *   iv: '8Fy7A_IuoX5VXG9s',
- *   tag: 'W76IYV6arGRuDSaSyWrQNg',
- *   aad: 'VGhlIEZlbGxvd3NoaXAgb2YgdGhlIFJpbmc',
- *   protected: 'eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIn0',
- *   recipients: [
- *     {
- *       encrypted_key:
- *         'Z6eD4UK_yFb5ZoKvKkGAdqywEG_m0e4IYo0x8Vf30LAMJcsc-_zSgIeiF82teZyYi2YYduHKoqImk7MRnoPZOlEs0Q5BNK1OgBmSOhCE8DFyqh9Zh48TCTP6lmBQ52naqoUJFMtHzu-0LwZH26hxos0GP3Dt19O379MJB837TdKKa87skq0zHaVLAquRHOBF77GI54Bc7O49d8aOrSu1VEFGMThlW2caspPRiTSePDMDPq7_WGk50izRhB3Asl9wmP9wEeaTrkJKRnQj5ips1SAZ1hDBsqEQKKukxP1HtdcopHV5_qgwU8Hjm5EwSLMluMQuiE6hwlkXGOujZLVizA',
- *     },
- *   ],
- * }
+ * const hpke9 = await jose.generateKeyPair('HPKE-9-KE')
+ * const hpke12 = await jose.generateKeyPair('HPKE-12-KE')
+ * const encoder = new TextEncoder()
+ * const jwe = await new jose.GeneralEncrypt(
+ *   encoder.encode('It’s a dangerous business, Frodo, going out your door.'),
+ * )
+ *   .setProtectedHeader({ enc: 'A256GCM' })
+ *   .setAdditionalAuthenticatedData(encoder.encode('The Fellowship of the Ring'))
+ *   .addRecipient(hpke9.publicKey)
+ *   .setUnprotectedHeader({ alg: 'HPKE-9-KE' })
+ *   .addRecipient(hpke12.publicKey)
+ *   .setUnprotectedHeader({ alg: 'HPKE-12-KE' })
+ *   .encrypt()
  *
- * const { plaintext, protectedHeader, additionalAuthenticatedData } =
- *   await jose.generalDecrypt(jwe, privateKey)
- *
- * console.log(protectedHeader)
  * const decoder = new TextDecoder()
- * console.log(decoder.decode(plaintext))
- * console.log(decoder.decode(additionalAuthenticatedData))
+ * for (const { privateKey } of [hpke9, hpke12]) {
+ *   const { plaintext, protectedHeader, additionalAuthenticatedData } =
+ *     await jose.generalDecrypt(jwe, privateKey)
+ *
+ *   console.log(protectedHeader)
+ *   console.log(decoder.decode(plaintext))
+ *   console.log(decoder.decode(additionalAuthenticatedData))
+ * }
  * ```
  *
  * @param jwe General JWE.
@@ -145,18 +147,29 @@ export async function generalDecrypt(
   }
 
   const recipientSnapshots = recipients.map((recipient) => snapshotRecipientJWE(recipient))
-  // draft-ietf-jose-hpke-encrypt-22, Section 7.2, step 7: single-recipient modes.
   if (recipients.length > 1) {
-    // A recognized direct mode makes the serialization invalid as a whole. Unknown or otherwise
-    // invalid algorithms remain recipient-local so a successful recipient can still be returned,
-    // as required by General JWE's documented failure-collapsing behavior.
-    for (const [, headerAlg] of recipientSnapshots) {
-      const alg = token[0]?.alg ?? headerAlg ?? sharedJwe.unprotected?.alg
+    const protectedAlg = token[0]?.alg
+    const sharedAlg = sharedJwe.unprotected?.alg
+    const algorithms = recipientSnapshots.flatMap(([, headerAlg]) => {
+      const alg = protectedAlg ?? headerAlg ?? sharedAlg
       const algEntry = typeof alg === 'string' ? JWE[alg] : undefined
+      // draft-ietf-jose-hpke-encrypt-22, Section 7.2, step 7: Integrated Encryption, Direct
+      // Encryption, and Direct Key Agreement require one recipient.
       if (algEntry && !isJWECEKTransport(algEntry)) {
         throw new JWEInvalid(`"${alg}" alg may only have a single recipient`)
       }
-    }
+      const declared = [protectedAlg, headerAlg, sharedAlg].filter((value) => value !== undefined)
+      if (declared.length < 2) return [algEntry]
+
+      // Include every declared algorithm for PQ detection, and mark the duplicate as invalid.
+      return [
+        undefined,
+        ...declared.map((value) => (typeof value === 'string' ? JWE[value] : undefined)),
+      ]
+    })
+    // Unknown or invalid algorithms ordinarily fail only for the affected recipient.
+    // Post-quantum HPKE Key Encryption requires quantum-resistant Key Management for every recipient.
+    checkPostQuantumRecipients(algorithms)
   }
 
   // draft-ietf-jose-hpke-encrypt-22, Section 7.2, step 21: at least one recipient must

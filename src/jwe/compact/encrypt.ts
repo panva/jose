@@ -20,10 +20,13 @@ import type { EncryptInput } from '../../lib/jwe_encrypt.js'
  * @example
  *
  * ```js
+ * const alg = 'HPKE-9'
+ * const { publicKey } = await jose.generateKeyPair(alg)
+ *
  * const jwe = await new jose.CompactEncrypt(
  *   new TextEncoder().encode('It’s a dangerous business, Frodo, going out your door.'),
  * )
- *   .setProtectedHeader({ alg: 'RSA-OAEP-256', enc: 'A256GCM' })
+ *   .setProtectedHeader({ alg })
  *   .encrypt(publicKey)
  *
  * console.log(jwe)
