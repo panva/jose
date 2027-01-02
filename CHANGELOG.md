@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.3.2](https://github.com/panva/jose/compare/v6.3.1...v6.3.2) (2027-01-02)
+
+### Fixes
+
+* **jwe:** require encrypt and decrypt key_ops for RSA-OAEP JWKs ([2b2e1e2](https://github.com/panva/jose/commit/2b2e1e2f6726158f4d7a64da1e62ee616ea6cf55)), closes [#936](https://github.com/panva/jose/issues/936)
+* **jwks:** isolate custom fetch headers across reloads ([552a6f8](https://github.com/panva/jose/commit/552a6f808732e4ec20cc024d20d1bf84b7f4c1ec))
+
+### Documentation
+
+* clarify JWK import and export behavior ([773b9e4](https://github.com/panva/jose/commit/773b9e455c0c237442dd78884c25fb387635cfd8))
+
+### Refactor
+
+* cancel unused jwks response bodies ([a36fab9](https://github.com/panva/jose/commit/a36fab94eadadb255126c898deeedae586453844))
+
 ## [6.3.1](https://github.com/panva/jose/compare/v6.3.0...v6.3.1) (2026-12-08)
 
 ### Fixes
