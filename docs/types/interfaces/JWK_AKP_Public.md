@@ -20,7 +20,7 @@ JWK "alg" (Algorithm) Parameter
 
 • **pub**: `string`
 
-AKP JWK "pub" (Public Key): base64url-encoded public key (RFC 9964, Section 3)
+AKP JWK "pub" (Public Key).
 
 ***
 

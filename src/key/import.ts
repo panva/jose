@@ -41,7 +41,8 @@ export interface KeyImportOptions {
  *
  * @ignore
  */
-export type ImportRawSeedAlgorithm = 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87' | (string & {})
+export type ImportRawSeedAlgorithm =
+  'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87' | 'ML-DSA-65-ES384' | 'ML-DSA-87-ES384' | (string & {})
 
 /**
  * Algorithms supported by {@link importRawPublic}, subject to runtime support.
@@ -86,6 +87,9 @@ async function importRawKey(
   const format = entry.rawKeyFormats?.[keyIndex]
   if (!format) {
     unsupportedAlg(algArgument)
+  }
+  if (entry.importRawKey) {
+    return entry.importRawKey(entry, keyData, isPublic, extractable ?? isPublic)
   }
 
   let algorithm = entry.subtle

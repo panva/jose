@@ -7,6 +7,8 @@
 import { JOSENotSupported } from '../util/errors.js'
 import { validateExtractableOption } from '../lib/key.js'
 import { keyAlgorithm, unsupportedAlg, algArgument } from '../lib/key_algorithm.js'
+import { generateCompositeKeyPair } from '../lib/composite_signature.js'
+import type { JWSAlgorithm } from '../lib/jws_algorithms.js'
 
 import type * as types from '../types.d.ts'
 
@@ -34,6 +36,8 @@ export type GenerateKeyPairAlgorithm =
   | 'ML-DSA-44'
   | 'ML-DSA-65'
   | 'ML-DSA-87'
+  | 'ML-DSA-65-ES384'
+  | 'ML-DSA-87-ES384'
   | 'ECDH-ES'
   | 'ECDH-ES+A128KW'
   | 'ECDH-ES+A192KW'
@@ -120,6 +124,10 @@ export async function generateKeyPair(
 ): Promise<GenerateKeyPairResult> {
   const extractable = validateExtractableOption(options?.extractable)
   const entry = keyAlgorithm(alg, algArgument)
+
+  if ((entry as JWSAlgorithm).composite) {
+    return generateCompositeKeyPair(entry as JWSAlgorithm, extractable ?? false)
+  }
 
   if (entry.secret) {
     unsupportedAlg(algArgument)

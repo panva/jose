@@ -1,6 +1,16 @@
 import { JOSENotSupported } from '../util/errors.js'
+import { compositeJwkToKey, compositeRawKey } from './composite_signature.js'
+import { encode } from './buffer_utils.js'
 import { table } from './key_descriptor.js'
 import type { KeyDescriptor } from './key_descriptor.js'
+
+export interface CompositeParameters {
+  mldsa: string
+  mldsaPublicKeyLength: number
+  mldsaSignatureLength: number
+  traditional: JWSAlgorithm
+  label: Uint8Array
+}
 
 /**
  * Everything the implementation needs to know about one JWS "alg", in one place. Consumers are
@@ -10,6 +20,8 @@ import type { KeyDescriptor } from './key_descriptor.js'
 export interface JWSAlgorithm extends KeyDescriptor {
   /** WebCrypto parameters for subtle.sign and subtle.verify. */
   signing: { name: string; hash?: string; saltLength?: number }
+  /** Component algorithms and domain separation label for a composite algorithm. */
+  composite?: CompositeParameters
 }
 
 type Entry = Omit<JWSAlgorithm, 'alg'>
@@ -61,10 +73,7 @@ function eddsa(): Entry {
   }
 }
 
-/** ML-DSA names its WebCrypto algorithm and its Node key type after the JWA identifier. */
-// RFC 9964, Section 5: use pure ML-DSA with an empty context, the Web Crypto default.
-function mldsa(parameterSet: 44 | 65 | 87): Entry {
-  const name = `ML-DSA-${parameterSet}`
+function akp(name: string): Entry {
   const subtle = { name }
   return {
     kty: ['AKP'],
@@ -90,10 +99,33 @@ export const JWS: Record<string, JWSAlgorithm> = table({
   ES512: ecdsa('P-521', 512),
   EdDSA: eddsa(),
   Ed25519: eddsa(),
-  'ML-DSA-44': mldsa(44),
-  'ML-DSA-65': mldsa(65),
-  'ML-DSA-87': mldsa(87),
+  // RFC 9964, Section 5: pure ML-DSA uses an empty context, the Web Crypto default.
+  'ML-DSA-44': akp('ML-DSA-44'),
+  'ML-DSA-65': akp('ML-DSA-65'),
+  'ML-DSA-87': akp('ML-DSA-87'),
 })
+
+// draft-ietf-jose-pq-composite-sigs-07, Sections 5.1 and 5.3.
+for (const [parameterSet, mldsaPublicKeyLength, mldsaSignatureLength] of [
+  [65, 1952, 3309],
+  [87, 2592, 4627],
+] as const) {
+  const mldsa = `ML-DSA-${parameterSet}`
+  const alg = `${mldsa}-ES384`
+  JWS[alg] = {
+    ...akp(alg),
+    alg,
+    composite: {
+      mldsa,
+      mldsaPublicKeyLength,
+      mldsaSignatureLength,
+      traditional: JWS.ES384,
+      label: encode(`COMPSIG-MLDSA${parameterSet}-ECDSA-P384-SHA512`),
+    },
+    importJWK: compositeJwkToKey,
+    importRawKey: compositeRawKey,
+  }
+}
 
 /** Resolves a JWS "alg" to its entry, or throws if this module does not implement it. */
 export function jwsAlgorithm(alg: unknown): JWSAlgorithm {

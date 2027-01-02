@@ -167,8 +167,7 @@ RSA first prime factor, encoded as Base64urlUInt (RFC 7518, Section 6.3).
 
 • `optional` **priv?**: `string`
 
-AKP JWK "priv" (Private Key): base64url-encoded private key; ML-DSA uses a 32-octet seed (RFC
-9964, Sections 3-4)
+AKP JWK "priv" (Private Key).
 
 ***
 
@@ -176,7 +175,7 @@ AKP JWK "priv" (Private Key): base64url-encoded private key; ML-DSA uses a 32-oc
 
 • `optional` **pub?**: `string`
 
-AKP JWK "pub" (Public Key): base64url-encoded public key (RFC 9964, Section 3)
+AKP JWK "pub" (Public Key).
 
 ***
 
